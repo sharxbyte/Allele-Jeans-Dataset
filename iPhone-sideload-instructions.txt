@@ -12,17 +12,17 @@ What this means in practice:
   (2020 or newer), or one of the few late Intel Macs that run macOS Tahoe.
   Check with Apple menu > About This Mac.
 - The iPhone (iOS 15.5 or newer) is connected to that Mac by cable while the
-  app is installed. If the iPhone owner and the Mac owner are in different
-  places, see the separate guide:
-    "remote installation using someone elses mac to compile it.txt"
+  app is installed. (If the iPhone owner and the Mac owner are in different
+  places, ask Allele for the remote-installation guide.)
 - Apps installed with a free developer account run for 7 days. Then the Mac
   installs it again (a few minutes). Saved scans and people stay on the phone.
 
-You need from Allele:
-  "Allele Collect for iPhone.zip". It contains the app, the Xcode project, an
-  installer script, these instructions, and the settings that let the app send
-  scans to Allele. Please don't share this zip outside the people helping
-  Allele.
+What to download:
+  The iPhone self-build kit: the app, its Xcode project, an installer script,
+  these instructions, and the settings that let the app send scans to Allele:
+    https://github.com/sharxbyte/Allele-Jeans-Dataset/releases/latest/download/allele-collect-iphone-kit.zip
+  (If Allele sent you "Allele Collect for iPhone.zip" directly, use that
+  instead: it's the same kit plus the remote-installation guide.)
 
 
 PART 1 - THE FREE APPLE DEVELOPER ACCOUNT (5 minutes)
@@ -60,8 +60,8 @@ The Mac needs three free tools:
    first-run setup) is done by the installer.
 3. In Xcode: Xcode menu > Settings > Accounts > "+" > Apple ID, and sign in with
    the Apple ID from Part 1. It appears as "(Personal Team)".
-4. Unzip "Allele Collect for iPhone.zip" (double-click it). Keep the folder
-   somewhere permanent, e.g. Documents; you'll reuse it for renewals.
+4. Unzip the kit (double-click it). Keep the folder somewhere permanent,
+   e.g. Documents; you'll reuse it for renewals.
 
 
 PART 3 - PREPARE THE IPHONE (first time only)

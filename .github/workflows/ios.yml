@@ -16,9 +16,11 @@ name: iOS build
 #   IOS_PROFILE_BASE64     App Store provisioning profile, base64 (job 3)
 #   ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8   App Store Connect API key (job 3)
 
+# Run by hand only (Actions tab > iOS build > Run workflow). The unsigned build
+# is a compile check: iPhone testers build and sign their own copy from the
+# self-build kit (see iPhone-sideload-instructions.txt), so no iPhone app file
+# is attached to releases.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -64,13 +66,7 @@ jobs:
         with:
           name: allele-collect-ios-unsigned
           path: build/allele-collect-ios-unsigned.ipa
-          retention-days: 30
-
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" build/allele-collect-ios-unsigned.ipa --clobber
+          retention-days: 3
 
   adhoc:
     name: Ad-hoc IPA (registered UDIDs)

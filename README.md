@@ -24,17 +24,18 @@ Get the APK from the [Releases](../../releases) page. Allow "install unknown app
 
 ## Install on iPhone
 
-**Testers:** follow [iPhone-sideload-instructions.txt](iPhone-sideload-instructions.txt) (free: your Apple ID as a free Apple developer account and Apple's Xcode on a Mac; Windows-only users have a fallback). Mac testers also need `allele_upload.json`, sent privately by Allele.
+iPhone testers build their own copy on a Mac with Apple's Xcode, signed with their own **free Apple developer account** (their Apple ID with Apple's developer terms accepted; no fee). No iPhone app file is published here, because a copy has to be signed for each person's own iPhone.
 
-Builds come from the **iOS build** GitHub Actions workflow (`.github/workflows/ios.yml`). It runs on a macOS runner on every `v*` tag, or on demand from the Actions tab. There are three routes:
+1. Download the **iPhone self-build kit**: [allele-collect-iphone-kit.zip](https://github.com/sharxbyte/Allele-Jeans-Dataset/releases/latest/download/allele-collect-iphone-kit.zip). It contains the app source, the Xcode project, an installer script, the instructions and the upload settings.
+2. Follow [iPhone-sideload-instructions.txt](iPhone-sideload-instructions.txt), also included in the kit as `READ ME FIRST`:
+   - install Xcode from the Mac App Store;
+   - run `Install Allele Collect.command`. It installs Flutter (Google's app toolkit, which Xcode needs for this app) and CocoaPods, gives the copy its own app identifier, opens Xcode once to choose the "(Personal Team)", then builds and installs on the plugged-in iPhone.
+3. On the iPhone, turn on Developer Mode, and trust the developer under *Settings › General › VPN & Device Management*.
+4. Every 7 days (the free account's limit), run the installer again.
 
-| Route | Apple account | Lasts | What the participant does |
-|---|---|---|---|
-| **Sideload, unsigned IPA** (always built) | Participant's own free Apple ID | **7 days**, then re-sign | Installs [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io) on a Windows/Mac computer, connects the iPhone, signs `allele-collect-unsigned.ipa` with their Apple ID, then trusts the developer profile under *Settings › General › VPN & Device Management*. Developer Mode must be on (iOS 16+). |
-| **Ad hoc** (repo variable `IOS_ADHOC=true`) | Allele's paid Developer account | Up to 1 year | Sends Allele their iPhone's **UDID**. Allele adds it to the Ad Hoc profile and re-runs the workflow; the participant installs `allele-collect-adhoc.ipa` (for example with Apple Configurator, Sideloadly, or an install link). Up to 100 iPhones per year. |
-| **TestFlight** (repo variable `IOS_TESTFLIGHT=true`) | Allele's paid Developer account | 90 days per build | Installs the TestFlight app and taps the invite link. No computer or UDID needed. |
+A Mac with Apple silicon (M1 or newer), or a late Intel Mac that runs macOS Tahoe, is required for the current Xcode.
 
-The 7-day limit belongs to the **free Apple ID** route. UDIDs only matter for the paid ad hoc route. Signing secrets are described at the top of the workflow and are stored in the `appstore` environment, never in the repository. The signing step (`ios/ci/sign_and_export.sh`) generates the export options from the provisioning profile.
+**For maintainers:** `.github/workflows/ios.yml` runs only by hand. Its unsigned job is a compile check. Its ad hoc and TestFlight jobs need a paid Apple Developer account (secrets listed in the workflow, stored in the `appstore` environment) and are off unless `IOS_ADHOC` / `IOS_TESTFLIGHT` are set. `mac-bundle-check.yml` tests the kit's installer on a clean macOS runner.
 
 ## Build
 
