@@ -24,7 +24,7 @@ Get the APK from the [Releases](../../releases) page. Allow "install unknown app
 
 ## Install on iPhone
 
-**Testers:** follow [iPhone-sideload-instructions.txt](iPhone-sideload-instructions.txt) (free: your Apple ID as a free Apple developer account, plus Sideloadly or Xcode).
+**Testers:** follow [iPhone-sideload-instructions.txt](iPhone-sideload-instructions.txt) (free: your Apple ID as a free Apple developer account and Apple's Xcode on a Mac; Windows-only users have a fallback). Mac testers also need `allele_upload.json`, sent privately by Allele.
 
 Builds come from the **iOS build** GitHub Actions workflow (`.github/workflows/ios.yml`). It runs on a macOS runner on every `v*` tag, or on demand from the Actions tab. There are three routes:
 

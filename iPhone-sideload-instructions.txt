@@ -2,152 +2,152 @@ ALLELE COLLECT - INSTALLING ON YOUR IPHONE FOR FREE
 ===================================================
 
 The test app isn't on the App Store. You can install it on your own iPhone for
-free using a free Apple developer account, which is simply your existing Apple
-ID (the one you use for the App Store) with Apple's developer terms accepted.
-There is no fee. Do NOT buy the $99 Apple Developer Program; you don't need it.
+free with Apple's own developer tools and a free Apple developer account, which
+is simply your existing Apple ID (the one you use for the App Store) with
+Apple's developer terms accepted. No fee. Do NOT buy the $99 Apple Developer
+Program; you don't need it.
 
-Good to know before you start:
-- A computer is needed to put the app on the iPhone: a Windows PC or a Mac.
-  Apple doesn't let free accounts install apps straight from a link.
-- Apps installed with a free account work for 7 days, then need a 2-minute
-  renewal from the computer (see "EVERY 7 DAYS"). Your saved data stays.
-- The first time takes about 20-30 minutes.
+Which guide is for you?
+  - You have a Mac: follow the MAC GUIDE (Apple's own tools only).
+  - You only have a Windows PC: Apple has no free Windows tool for this; see
+    the WINDOWS GUIDE at the end.
+
+Good to know:
+- Apps installed with a free developer account run for 7 days, then need a
+  quick renewal from the computer (one command; see "EVERY 7 DAYS"). Your saved
+  data stays.
+- First-time setup on a Mac takes 1-2 hours, mostly waiting for downloads.
+  After that, installing or renewing takes a few minutes.
+- You'll also need the small file  allele_upload.json , which Allele sends you
+  directly. It lets your copy of the app send your scans to Allele.
+
+
+==============================================================
+MAC GUIDE (Apple's Xcode + Google's free Flutter app toolkit)
+==============================================================
 
 WHAT YOU NEED
--------------
+- A Mac with recent macOS, and about 30 GB free disk space.
 - An iPhone with iOS 15.5 or newer, and its USB cable.
-- A Windows PC or a Mac.
 - Your Apple ID and password, with your phone nearby for the sign-in code.
+- The file allele_upload.json from Allele.
 
 
-PART 1 - SET UP YOUR FREE APPLE DEVELOPER ACCOUNT (5 minutes)
-=============================================================
-1. On the computer, go to  https://developer.apple.com/account
-2. Sign in with your existing Apple ID and enter the 6-digit code from your
-   iPhone.
-3. If asked, read and agree to the Apple Developer Agreement and click Submit.
-   Do not click "Enroll" or anything that asks for payment. The free account
-   is all you need.
-
-That's it: your Apple ID is now a free Apple developer account. Part 2 uses it
-to install the app.
-
-Privacy tip: if you'd rather not use your main Apple ID, create a free second
-Apple ID at https://account.apple.com and use that in both parts.
+PART 1 - YOUR FREE APPLE DEVELOPER ACCOUNT (5 minutes)
+------------------------------------------------------
+1. Go to  https://developer.apple.com/account  and sign in with your Apple ID.
+2. If asked, agree to the Apple Developer Agreement and click Submit.
+   Don't click "Enroll" or anything asking for payment.
 
 
-PART 2 - INSTALL THE APP
-========================
-Choose ONE route:
-  Route A (recommended, Windows or Mac): Sideloadly. A free helper program; you
-           just drag in the app file.
-  Route B (Mac only, Apple's own tools): Xcode. Bigger download and a few
-           more steps. For people comfortable with developer tools.
+PART 2 - INSTALL THE TOOLS (once; mostly downloading)
+-----------------------------------------------------
+1. Install Xcode (free) from the Mac App Store. It's large; let it finish,
+   then open it once, accept the licence, and when it asks which platforms to
+   install, include iOS.
+2. In Xcode: Xcode menu > Settings > Accounts > "+" > Apple ID, and sign in
+   with your Apple ID. It shows "(Personal Team)". That's your free developer
+   account.
+3. Install Flutter by following the official guide:
+     https://docs.flutter.dev/get-started/install/macos/mobile-ios
+   It walks you through everything else needed (including CocoaPods). When
+   it's done, open Terminal and run:
+     flutter doctor
+   The "Xcode" line should show a green tick. (Android lines can be ignored.)
 
 
-ROUTE A - SIDELOADLY (Windows or Mac)
--------------------------------------
-Sideloadly is free. It doesn't need its own account, and it doesn't send you
-emails or adverts. It uses your free developer account from Part 1 to sign the
-app for your iPhone.
-
-A1. Download the app file and remember where it is saved:
-      https://github.com/sharxbyte/Allele-Jeans-Dataset/releases/latest/download/allele-collect-ios-unsigned.ipa
-
-A2. Install Sideloadly from  https://sideloadly.io  (only download it from
-    this site).
-    WINDOWS ONLY: Sideloadly also needs Apple's iTunes and iCloud programs, the
-    versions from Apple's website, NOT the Microsoft Store versions. The
-    Sideloadly download page links to the right ones. If you have the
-    Microsoft Store versions, uninstall them first.
-
-A3. Plug the iPhone into the computer and unlock it. If it asks "Trust This
-    Computer?", tap Trust and enter your passcode.
-
-A4. Open Sideloadly. Your iPhone appears in the "iDevice" box.
-    - Drag allele-collect-ios-unsigned.ipa onto the IPA icon (top left).
-    - In "Apple account", type the Apple ID from Part 1.
-    - Click Start, enter your Apple ID password, then the 6-digit code shown
-      on your iPhone.
-    - Wait for "Done." The Allele Collect icon appears on your iPhone.
-
-    Apple may email you that your Apple ID was used to sign in on a new
-    device. That's expected.
-
-Then do PART 3 below.
+PART 3 - GET THE APP AND SIGN IT WITH YOUR ACCOUNT (10 minutes)
+---------------------------------------------------------------
+1. Download the app's source code and unzip it (e.g. into Documents):
+     https://github.com/sharxbyte/Allele-Jeans-Dataset/archive/refs/heads/main.zip
+2. Put allele_upload.json (from Allele) inside the unzipped folder, next to
+   the file named pubspec.yaml.
+3. In Terminal, go into that folder (type  cd  and a space, drag the folder
+   onto the Terminal window, press Return), then run:
+     flutter pub get
+     open ios/Runner.xcworkspace
+4. Xcode opens. In the left sidebar click "Runner" (blue icon) > select the
+   "Runner" target > "Signing & Capabilities" tab:
+     - Tick "Automatically manage signing".
+     - Team: choose your name "(Personal Team)".
+     - Bundle Identifier: change it to something unique to you, e.g.
+       com.yourname.allelecollect   (Apple requires each person's to differ.)
+   Close Xcode.
 
 
-ROUTE B - XCODE (Mac only)
---------------------------
-B1. Install Xcode (free) from the Mac App Store. It's a large download.
-B2. Install Flutter by following https://docs.flutter.dev/get-started/install
-    (choose macOS, then iOS).
-B3. Download the app's source code:
-      https://github.com/sharxbyte/Allele-Jeans-Dataset/archive/refs/heads/main.zip
-    and unzip it.
-B4. In Terminal, inside the unzipped folder, run:
-      flutter pub get
-      open ios/Runner.xcworkspace
-B5. In Xcode: Settings > Accounts > "+" > Apple ID, and sign in with the
-    Apple ID from Part 1. It appears as "(Personal Team)".
-B6. Click "Runner" in the left sidebar > "Signing & Capabilities" tab > Team:
-    choose your Personal Team. If Xcode says the bundle identifier is taken,
-    change it to something unique, e.g. com.yourname.allelecollect.
-B7. Plug in the iPhone, unlock it, tap "Trust This Computer". Choose your
-    iPhone at the top of the Xcode window and press the Run button (the
-    triangle).
+PART 4 - INSTALL ON YOUR IPHONE (5 minutes)
+-------------------------------------------
+1. Plug the iPhone into the Mac and unlock it. If it asks "Trust This
+   Computer?", tap Trust and enter your passcode.
+2. iOS 16 or newer: turn on Developer Mode:
+     Settings > Privacy & Security > Developer Mode > On
+   The iPhone restarts; afterwards tap "Turn On" and enter your passcode.
+   (If Developer Mode isn't listed yet, do step 3 once and it appears.)
+3. In Terminal, in the app folder, run:
+     flutter run --release --dart-define-from-file=allele_upload.json
+   Pick your iPhone if asked. The first build takes several minutes.
+4. If the iPhone says "Untrusted Developer": Settings > General > VPN & Device
+   Management > tap your Apple ID under "Developer App" > Trust. Then open
+   Allele Collect.
 
-NOTE: automatic upload to Allele is only built into the ready-made app file
-(Route A). If you build it yourself (Route B), use "Share the .zip" at the end
-of each scan to send it to Allele, or ask Allele for the upload settings.
-
-Then do PART 3 below.
+When the app is running you can press  q  in Terminal and unplug the phone;
+the app stays installed.
 
 
-PART 3 - ALLOW THE APP TO OPEN (on the iPhone, first time only)
-===============================================================
-A. Turn on Developer Mode (iOS 16 and newer):
-   Settings > Privacy & Security > Developer Mode (near the bottom) > On.
-   The iPhone restarts. Afterwards tap "Turn On" and enter your passcode.
-   (This option only appears after Part 2.)
-
-B. Trust your developer account:
-   Settings > General > VPN & Device Management > tap your Apple ID email
-   under "Developer App" > Trust > Trust. The iPhone needs internet for this.
-
-Now open Allele Collect.
-
-
-EVERY 7 DAYS
-============
-Apps installed with a free developer account stop opening after 7 days (you
-may see "unable to verify app"). Nothing is lost. To renew:
-  Route A: connect the iPhone, open Sideloadly, repeat step A4 with the same
-           Apple ID. No need to delete the app first.
-  Route B: connect the iPhone and press Run in Xcode again.
+EVERY 7 DAYS (Mac)
+------------------
+The app stops opening after 7 days ("unable to verify app"). Nothing is lost.
+Plug the iPhone in, then in Terminal in the app folder run the same command:
+  flutter run --release --dart-define-from-file=allele_upload.json
 Your people and saved scans stay on the phone.
 
-Optional (Route A): Sideloadly can renew automatically while the computer is
-on and on the same Wi-Fi as the iPhone. Turn on its automatic refresh in
-Sideloadly's options.
-
 Make sure each scan has finished uploading (the app says "Sent to Allele")
-before the 7 days are up. If an upload was interrupted, it continues after you
-renew the app and open it.
+before the 7 days are up. Interrupted uploads continue after you renew and open
+the app.
+
+To get a newer version of the app from Allele: download the source code again
+(Part 3, step 1), copy in allele_upload.json and redo Part 3 steps 3-4 (same
+bundle identifier as before), then run the command above.
+
+
+==============================================================
+WINDOWS GUIDE (no Mac)
+==============================================================
+Apple's developer tools only run on Macs, and Apple provides no free way to
+install test apps from Windows. If you only have a Windows PC, choose one:
+
+  1. Easiest: ask Allele (or a friend with an Android phone) to scan you on
+     their phone. The app can hold several people, and your scan is saved and
+     sent under your own signed consent.
+  2. Borrow a Mac once a week and follow the Mac guide.
+  3. Use Sideloadly, a free third-party tool (not made by Apple) that uses your
+     free Apple developer account to install a ready-made copy:
+       a. Set up the free account (Mac guide, Part 1).
+       b. Download the app:
+          https://github.com/sharxbyte/Allele-Jeans-Dataset/releases/latest/download/allele-collect-ios-unsigned.ipa
+       c. Install Sideloadly from https://sideloadly.io , plus Apple's iTunes
+          and iCloud from Apple's website (NOT the Microsoft Store versions;
+          the Sideloadly page links to them).
+       d. Plug in and unlock the iPhone, open Sideloadly, drag the .ipa onto
+          the IPA icon, enter your Apple ID, click Start, and enter your
+          password and the 6-digit code.
+       e. Turn on Developer Mode and trust your Apple ID on the iPhone
+          (Mac guide, Part 4 steps 2 and 4).
+       f. Every 7 days: repeat step d.
+     This copy already sends scans to Allele; it doesn't need allele_upload.json.
 
 
 TROUBLESHOOTING
 ===============
-- The computer doesn't see the iPhone: unlock it, try another cable or USB
-  port. On Windows, make sure iTunes is the Apple-website version, open it
-  once, and check it shows the iPhone.
+- "No profiles for ... were found" / signing errors: check Part 3 step 4
+  (Personal Team selected, unique bundle identifier).
 - "Maximum number of apps": a free developer account can have 3 such apps
-  installed at a time. Delete one you no longer use.
-- The app won't open after installing: do Part 3 (Developer Mode and Trust).
-- Sign-in fails: check the Apple ID email and password, and enter the 6-digit
-  code within a minute of it appearing.
-- developer.apple.com asks for payment: you've reached the paid "Enroll" page.
-  Go back; the free account doesn't need it.
+  installed at once. Delete one you no longer use.
+- The iPhone isn't found: unlock it, tap Trust, try another cable or port;
+  run  flutter devices  to check it's listed.
+- The app won't open: Developer Mode on? Developer trusted (Part 4 step 4)?
+- developer.apple.com asks for payment: that's the paid "Enroll" page. Go
+  back; the free account doesn't need it.
 
 
 REMOVING IT LATER
