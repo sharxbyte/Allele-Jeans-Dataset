@@ -1,0 +1,55 @@
+name: Mac bundle check
+
+# Builds "Allele Collect for iPhone.zip" (without upload settings) and runs its
+# installer on a clean macOS runner in automated mode: Xcode checks, Flutter
+# download, CocoaPods, identifier, and a full unsigned iOS build. Also checks
+# that a remembered identifier/team is re-applied to a fresh project.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mac/**'
+      - 'tools/make_mac_bundle.py'
+      - '.github/workflows/mac-bundle-check.yml'
+
+jobs:
+  bundle:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make the zip
+        run: python3 tools/make_mac_bundle.py -o "$RUNNER_TEMP/Allele Collect for iPhone.zip"
+
+      - name: Unzip like a user (Finder/ditto keeps permissions)
+        run: |
+          cd "$RUNNER_TEMP"
+          ditto -x -k "Allele Collect for iPhone.zip" .
+          ls -la "Allele Collect for iPhone"
+          test -x "Allele Collect for iPhone/Install Allele Collect.command"
+
+      - name: Run the installer (automated mode, Flutter not preinstalled)
+        env:
+          ALLELE_NONINTERACTIVE: '1'
+        run: |
+          which flutter && { echo "flutter unexpectedly on PATH"; exit 1; } || true
+          cd "$RUNNER_TEMP/Allele Collect for iPhone"
+          bash "Install Allele Collect.command"
+          grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.allelecollect.u' ios/Runner.xcodeproj/project.pbxproj
+          test -d build/ios/iphoneos/Runner.app
+
+      - name: Remembered identifier and team are re-applied to a new version
+        env:
+          ALLELE_NONINTERACTIVE: '1'
+        run: |
+          cd "$RUNNER_TEMP"
+          rm -rf fresh && mkdir fresh && ditto -x -k "Allele Collect for iPhone.zip" fresh
+          printf 'SAVED_BUNDLE=com.allelecollect.utestabcd\nSAVED_TEAM=ABCDE12345\n' > ~/.allele-collect-signing
+          cd "fresh/Allele Collect for iPhone"
+          bash "Install Allele Collect.command"
+          PBX=ios/Runner.xcodeproj/project.pbxproj
+          grep -c 'PRODUCT_BUNDLE_IDENTIFIER = com.allelecollect.utestabcd' $PBX
+          test "$(grep -c 'DEVELOPMENT_TEAM = ABCDE12345;' $PBX)" -ge 3
+          ! grep -q 'com.allelejeans.collect' $PBX
+          plutil -lint $PBX

@@ -1,160 +1,136 @@
-ALLELE COLLECT - INSTALLING ON YOUR IPHONE FOR FREE
-===================================================
+ALLELE COLLECT - INSTALLING ON AN IPHONE (FREE, WITH APPLE'S XCODE)
+====================================================================
 
-The test app isn't on the App Store. You can install it on your own iPhone for
-free with Apple's own developer tools and a free Apple developer account, which
-is simply your existing Apple ID (the one you use for the App Store) with
-Apple's developer terms accepted. No fee. Do NOT buy the $99 Apple Developer
-Program; you don't need it.
+The test app isn't on the App Store. To put it on an iPhone for free, it has to
+be built ("compiled") with Apple's Xcode on a Mac, and signed with a free Apple
+developer account. The free account is simply an existing Apple ID with
+Apple's developer terms accepted. There is no fee, and you should NOT buy the
+$99 Apple Developer Program.
 
-Which guide is for you?
-  - You have a Mac: follow the MAC GUIDE (Apple's own tools only).
-  - You only have a Windows PC: Apple has no free Windows tool for this; see
-    the WINDOWS GUIDE at the end.
+What this means in practice:
+- A Mac is required. Xcode only runs on Macs: one with an Apple M-series chip
+  (2020 or newer), or one of the few late Intel Macs that run macOS Tahoe.
+  Check with Apple menu > About This Mac.
+- The iPhone (iOS 15.5 or newer) is connected to that Mac by cable while the
+  app is installed. If the iPhone owner and the Mac owner are in different
+  places, see the separate guide:
+    "remote installation using someone elses mac to compile it.txt"
+- Apps installed with a free developer account run for 7 days. Then the Mac
+  installs it again (a few minutes). Saved scans and people stay on the phone.
 
-Good to know:
-- Apps installed with a free developer account run for 7 days, then need a
-  quick renewal from the computer (one command; see "EVERY 7 DAYS"). Your saved
-  data stays.
-- First-time setup on a Mac takes 1-2 hours, mostly waiting for downloads.
-  After that, installing or renewing takes a few minutes.
-- You'll also need the small file  allele_upload.json , which Allele sends you
-  directly. It lets your copy of the app send your scans to Allele.
-
-
-==============================================================
-MAC GUIDE (Apple's Xcode + Google's free Flutter app toolkit)
-==============================================================
-
-WHAT YOU NEED
-- A Mac with recent macOS, and about 30 GB free disk space.
-- An iPhone with iOS 15.5 or newer, and its USB cable.
-- Your Apple ID and password, with your phone nearby for the sign-in code.
-- The file allele_upload.json from Allele.
+You need from Allele:
+  "Allele Collect for iPhone.zip". It contains the app, the Xcode project, an
+  installer script, these instructions, and the settings that let the app send
+  scans to Allele. Please don't share this zip outside the people helping
+  Allele.
 
 
-PART 1 - YOUR FREE APPLE DEVELOPER ACCOUNT (5 minutes)
-------------------------------------------------------
-1. Go to  https://developer.apple.com/account  and sign in with your Apple ID.
+PART 1 - THE FREE APPLE DEVELOPER ACCOUNT (5 minutes)
+=====================================================
+Whose Apple ID? Normally the iPhone owner's. If the Mac belongs to someone
+else, the Mac owner can sign with their own Apple ID instead; then they also do
+the 7-day renewals.
+
+1. Go to  https://developer.apple.com/account  and sign in with the Apple ID.
 2. If asked, agree to the Apple Developer Agreement and click Submit.
    Don't click "Enroll" or anything asking for payment.
 
 
-PART 2 - INSTALL THE TOOLS (once; mostly downloading)
------------------------------------------------------
-1. Install Xcode (free) from the Mac App Store. It's large; let it finish,
-   then open it once, accept the licence, and when it asks which platforms to
-   install, include iOS.
-2. In Xcode: Xcode menu > Settings > Accounts > "+" > Apple ID, and sign in
-   with your Apple ID. It shows "(Personal Team)". That's your free developer
-   account.
-3. Install Flutter by following the official guide:
-     https://docs.flutter.dev/get-started/install/macos/mobile-ios
-   It walks you through everything else needed (including CocoaPods). When
-   it's done, open Terminal and run:
-     flutter doctor
-   The "Xcode" line should show a green tick. (Android lines can be ignored.)
+PART 2 - SET UP THE MAC (once; 1-2 hours, mostly downloading)
+=============================================================
+The Mac needs three free tools:
+
+  - Xcode (Apple): builds and signs iPhone apps.
+  - Flutter (Google's app toolkit): the app is written with Flutter, and Xcode
+    needs Flutter to build it. The installer downloads it automatically into a
+    folder called "allele-flutter" in your home folder. If you prefer to
+    install it yourself first, follow
+      https://docs.flutter.dev/get-started/install/macos/mobile-ios
+  - CocoaPods (iOS library manager): the installer installs it if possible.
+    If it can't, it tells you to install Homebrew from https://brew.sh and run
+    brew install cocoapods  (both free).
+
+1. Update macOS to the latest version (Apple menu > System Settings > General >
+   Software Update).
+2. Install Xcode from the Mac App Store. This is the one thing the installer
+   can't do for you, because Apple only distributes Xcode through the App
+   Store. (If you run the installer first, it opens Xcode's App Store page.)
+   Open Xcode once, accept the licence, and when it asks which platforms to
+   install, include iOS. Everything after this (Flutter, CocoaPods, Xcode's
+   first-run setup) is done by the installer.
+3. In Xcode: Xcode menu > Settings > Accounts > "+" > Apple ID, and sign in with
+   the Apple ID from Part 1. It appears as "(Personal Team)".
+4. Unzip "Allele Collect for iPhone.zip" (double-click it). Keep the folder
+   somewhere permanent, e.g. Documents; you'll reuse it for renewals.
 
 
-PART 3 - GET THE APP AND SIGN IT WITH YOUR ACCOUNT (10 minutes)
----------------------------------------------------------------
-1. Download the app's source code and unzip it (e.g. into Documents):
-     https://github.com/sharxbyte/Allele-Jeans-Dataset/archive/refs/heads/main.zip
-2. Put allele_upload.json (from Allele) inside the unzipped folder, next to
-   the file named pubspec.yaml.
-3. In Terminal, go into that folder (type  cd  and a space, drag the folder
-   onto the Terminal window, press Return), then run:
-     flutter pub get
-     open ios/Runner.xcworkspace
-4. Xcode opens. In the left sidebar click "Runner" (blue icon) > select the
-   "Runner" target > "Signing & Capabilities" tab:
-     - Tick "Automatically manage signing".
-     - Team: choose your name "(Personal Team)".
-     - Bundle Identifier: change it to something unique to you, e.g.
-       com.yourname.allelecollect   (Apple requires each person's to differ.)
-   Close Xcode.
-
-
-PART 4 - INSTALL ON YOUR IPHONE (5 minutes)
--------------------------------------------
+PART 3 - PREPARE THE IPHONE (first time only)
+=============================================
 1. Plug the iPhone into the Mac and unlock it. If it asks "Trust This
-   Computer?", tap Trust and enter your passcode.
-2. iOS 16 or newer: turn on Developer Mode:
-     Settings > Privacy & Security > Developer Mode > On
-   The iPhone restarts; afterwards tap "Turn On" and enter your passcode.
-   (If Developer Mode isn't listed yet, do step 3 once and it appears.)
-3. In Terminal, in the app folder, run:
-     flutter run --release --dart-define-from-file=allele_upload.json
-   Pick your iPhone if asked. The first build takes several minutes.
-4. If the iPhone says "Untrusted Developer": Settings > General > VPN & Device
-   Management > tap your Apple ID under "Developer App" > Trust. Then open
-   Allele Collect.
-
-When the app is running you can press  q  in Terminal and unplug the phone;
-the app stays installed.
+   Computer?", tap Trust and enter the passcode.
+2. Turn on Developer Mode (iOS 16 and newer): Settings > Privacy & Security >
+   Developer Mode > On. The iPhone restarts; afterwards tap "Turn On" and enter
+   the passcode. (If Developer Mode isn't listed yet, it appears after the
+   first install attempt in Part 4; do this step then and run Part 4 again.)
 
 
-EVERY 7 DAYS (Mac)
-------------------
+PART 4 - BUILD AND INSTALL (installer script)
+=============================================
+1. In the unzipped folder, double-click "Install Allele Collect.command".
+   If macOS says it can't be opened: right-click it > Open > Open.
+   (Or open Terminal, type  bash  and a space, drag the file in, press Return.)
+2. The installer checks Xcode, downloads Flutter and CocoaPods if needed, and
+   gives this copy of the app its own identifier. Apple requires each person's
+   to be unique. It may ask for the Mac's password.
+3. First time only, it opens Xcode for the signing step:
+     - In the left sidebar click "Runner" (blue icon) > the "Runner" target >
+       "Signing & Capabilities" tab.
+     - Tick "Automatically manage signing" and choose "(Personal Team)".
+     - Quit Xcode, go back to the installer window, and press Return.
+4. With the iPhone connected and unlocked, press Return when asked. The first
+   build takes several minutes, then the app opens on the iPhone.
+5. If the iPhone says "Untrusted Developer": Settings > General > VPN & Device
+   Management > tap the Apple ID under "Developer App" > Trust. Then run the
+   installer again.
+
+When the app is running on the iPhone, the installer window can be closed.
+
+
+EVERY 7 DAYS
+============
 The app stops opening after 7 days ("unable to verify app"). Nothing is lost.
-Plug the iPhone in, then in Terminal in the app folder run the same command:
-  flutter run --release --dart-define-from-file=allele_upload.json
-Your people and saved scans stay on the phone.
+Connect the iPhone to the Mac and double-click "Install Allele Collect.command"
+again. It skips the setup and just reinstalls (a few minutes).
 
-Make sure each scan has finished uploading (the app says "Sent to Allele")
-before the 7 days are up. Interrupted uploads continue after you renew and open
-the app.
+Before the 7 days are up, check that each scan says "Sent to Allele". If an
+upload was interrupted, it continues after the renewal when the app is opened.
 
-To get a newer version of the app from Allele: download the source code again
-(Part 3, step 1), copy in allele_upload.json and redo Part 3 steps 3-4 (same
-bundle identifier as before), then run the command above.
-
-
-==============================================================
-WINDOWS GUIDE (no Mac)
-==============================================================
-Apple's developer tools only run on Macs, and Apple provides no free way to
-install test apps from Windows. If you only have a Windows PC, choose one:
-
-  1. Easiest: ask Allele (or a friend with an Android phone) to scan you on
-     their phone. The app can hold several people, and your scan is saved and
-     sent under your own signed consent.
-  2. Borrow a Mac once a week and follow the Mac guide.
-  3. Use Sideloadly, a free third-party tool (not made by Apple) that uses your
-     free Apple developer account to install a ready-made copy:
-       a. Set up the free account (Mac guide, Part 1).
-       b. Download the app:
-          https://github.com/sharxbyte/Allele-Jeans-Dataset/releases/latest/download/allele-collect-ios-unsigned.ipa
-       c. Install Sideloadly from https://sideloadly.io , plus Apple's iTunes
-          and iCloud from Apple's website (NOT the Microsoft Store versions;
-          the Sideloadly page links to them).
-       d. Plug in and unlock the iPhone, open Sideloadly, drag the .ipa onto
-          the IPA icon, enter your Apple ID, click Start, and enter your
-          password and the 6-digit code.
-       e. Turn on Developer Mode and trust your Apple ID on the iPhone
-          (Mac guide, Part 4 steps 2 and 4).
-       f. Every 7 days: repeat step d.
-     This copy already sends scans to Allele; it doesn't need allele_upload.json.
+New version from Allele: unzip the new zip and run its installer. It remembers
+your identifier and signing team from before, so the app updates in place and
+keeps its data.
 
 
 TROUBLESHOOTING
 ===============
-- "No profiles for ... were found" / signing errors: check Part 3 step 4
-  (Personal Team selected, unique bundle identifier).
-- "Maximum number of apps": a free developer account can have 3 such apps
-  installed at once. Delete one you no longer use.
-- The iPhone isn't found: unlock it, tap Trust, try another cable or port;
-  run  flutter devices  to check it's listed.
-- The app won't open: Developer Mode on? Developer trusted (Part 4 step 4)?
-- developer.apple.com asks for payment: that's the paid "Enroll" page. Go
-  back; the free account doesn't need it.
+- Signing errors ("No profiles for ... were found", "Failed to register bundle
+  identifier"): re-check Part 4 step 3. The Apple ID must be signed in under
+  Xcode > Settings > Accounts.
+- "Maximum number of apps": a free developer account can have 3 such apps on a
+  device. Delete one you no longer use.
+- The iPhone isn't found: unlock it, tap Trust, try another cable or USB port.
+- The app won't open: is Developer Mode on? Is the developer trusted (Part 4
+  step 5)?
+- developer.apple.com asks for payment: that's the paid "Enroll" page. Go back.
+- Anything else: the installer's last message says what stopped it. Send that
+  message (a screenshot is fine) to Administrator@allelejeans.com.
 
 
 REMOVING IT LATER
 =================
-Delete the app like any other app. You can turn Developer Mode off in
-Settings > Privacy & Security > Developer Mode. Your submitted scans stay with
-Allele under the agreement you signed. Email Administrator@allelejeans.com to
-withdraw.
+Delete the app like any other app. Developer Mode can be turned off in
+Settings > Privacy & Security > Developer Mode. The Mac can delete the
+"allele-flutter" folder in the home folder and the unzipped app folder.
+Submitted scans stay with Allele under the agreement signed in the app; email
+Administrator@allelejeans.com to withdraw.
 
 Questions: Administrator@allelejeans.com

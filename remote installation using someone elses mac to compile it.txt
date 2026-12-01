@@ -1,0 +1,218 @@
+REMOTE INSTALLATION USING SOMEONE ELSE'S MAC TO COMPILE IT
+===========================================================
+
+For when the iPhone owner has no Mac, a friend with a Mac builds the app, and
+the two of them are in different places. The iPhone stays plugged into the
+iPhone owner's own computer (Windows, Mac or Linux), and that computer shares
+the iPhone's USB connection with the Mac over the network, using a free tool
+called usbfluxd. Xcode on the Mac then sees the iPhone as if it were plugged
+in, and installs the app on it.
+
+Two roles:
+  MAC OWNER    - has the Mac, builds and installs the app.
+  IPHONE OWNER - has the iPhone and a computer to plug it into.
+
+PLEASE READ FIRST
+-----------------
+* EXPERIMENTAL. This setup is untested for this app. Apple changed how Xcode
+  talks to iPhones in iOS 17, and usbfluxd was designed for the older method.
+  With current Xcode and iOS versions, the Mac may see the iPhone but fail to
+  install, or not see it at all. If it doesn't work after one careful attempt,
+  use a fallback:
+    1. Meet in person: plug the iPhone into the Mac (main guide).
+    2. Get scanned with the Allele app on someone's Android phone.
+    3. Ask Allele about a TestFlight invitation (if it becomes available).
+* TRUST. While the connection is shared, the Mac owner's computer has the same
+  developer access to the iPhone as if it were plugged into their Mac:
+  installing and removing apps, reading system logs, taking screenshots. It
+  doesn't reveal the passcode or unlock the phone. Only do this between people
+  who trust each other, only over the private network set up below, and close
+  everything when finished (see "AFTERWARDS").
+* Every 7 days the app must be re-installed (free developer accounts), which
+  means repeating PART D. Parts A-C are one-time.
+
+Before starting, the Mac owner completes PARTS 1 and 2 of the main guide
+("READ ME FIRST - iPhone instructions.txt"). The iPhone owner completes
+PART 1 (free developer account) if their own Apple ID will be used.
+
+Whose Apple ID signs the app?
+  - Easiest: the MAC OWNER's own free developer account. No passwords are
+    shared, but the Mac owner does every 7-day renewal.
+  - Or the IPHONE OWNER's: they sign in to Xcode on the Mac owner's Mac (Xcode
+    > Settings > Accounts), reading out the 6-digit code when asked. Remove the
+    account afterwards. A separate free Apple ID made just for this is a good
+    idea.
+
+
+PART A - A PRIVATE NETWORK BETWEEN THE TWO COMPUTERS
+====================================================
+Skip this part if both computers are on the same home network (same Wi-Fi):
+use their normal local IP addresses instead of the VPN addresses below.
+
+Otherwise, connect the two computers with a WireGuard VPN. Choose ONE option.
+
+OPTION A1 - Tailscale (easiest; free; WireGuard inside; no router setup)
+  1. MAC OWNER: install Tailscale from https://tailscale.com/download, create
+     a free account, and sign in.
+  2. MAC OWNER: in the Tailscale admin page (https://login.tailscale.com),
+     Users > Invite users > invite the iPhone owner by email.
+  3. IPHONE OWNER: accept the invitation, install Tailscale on the computer
+     the iPhone will be plugged into, and sign in.
+  4. Each computer now has an address starting with 100. (shown in the
+     Tailscale menu). Write both down:
+       MAC_VPN_IP     = the Mac's 100.x.x.x address
+       IPHONE_PC_IP   = the iPhone owner's computer's 100.x.x.x address
+
+OPTION A2 - Plain WireGuard (needs a router port forward on one side)
+  1. Both install WireGuard: https://www.wireguard.com/install/ (on Mac from
+     the App Store).
+  2. Both: in the WireGuard app choose "Add empty tunnel". The app generates a
+     key pair. Send each other ONLY the PUBLIC key (never the private key).
+  3. The person whose router you can configure is the "listener". On their
+     router, forward UDP port 51820 to their computer, and look up their
+     public internet address (e.g. search "what is my IP").
+  4. Listener's tunnel (keep the generated PrivateKey line):
+       [Interface]
+       PrivateKey = (generated)
+       Address = 10.77.0.1/24
+       ListenPort = 51820
+
+       [Peer]
+       PublicKey = (the other person's public key)
+       AllowedIPs = 10.77.0.2/32
+  5. Other person's tunnel:
+       [Interface]
+       PrivateKey = (generated)
+       Address = 10.77.0.2/24
+
+       [Peer]
+       PublicKey = (the listener's public key)
+       Endpoint = (listener's public IP):51820
+       AllowedIPs = 10.77.0.1/32
+       PersistentKeepalive = 25
+  6. Both: Activate the tunnel. Write down the two 10.77.0.x addresses as
+     MAC_VPN_IP and IPHONE_PC_IP.
+
+CHECK: on the Mac, open Terminal and run   ping IPHONE_PC_IP
+(replace with the real address). Replies mean the network works. Press
+Ctrl+C to stop. (Windows may block ping; if it does, continue anyway.)
+
+
+PART B - IPHONE OWNER: SHARE THE IPHONE'S CONNECTION
+====================================================
+First: plug the iPhone into your computer, unlock it, tap "Trust This
+Computer". Turn on Developer Mode now if your iPhone already offers it
+(Settings > Privacy & Security > Developer Mode). Keep the iPhone plugged in,
+unlocked and awake during the whole install.
+
+Then follow the section for YOUR computer:
+
+ON WINDOWS
+  1. Install iTunes from Apple's website, NOT the Microsoft Store version:
+       https://www.apple.com/itunes/download/win64
+     Open iTunes once and check it shows the iPhone. This installs Apple's
+     "Apple Mobile Device Service", which talks to the iPhone over USB.
+  2. Open PowerShell as Administrator (Start menu, type PowerShell,
+     right-click > Run as administrator) and run these two commands,
+     replacing IPHONE_PC_IP and MAC_VPN_IP with the real addresses:
+
+       netsh interface portproxy add v4tov4 listenaddress=IPHONE_PC_IP listenport=5000 connectaddress=127.0.0.1 connectport=27015
+
+       New-NetFirewallRule -DisplayName "Allele iPhone share" -Direction Inbound -Protocol TCP -LocalPort 5000 -RemoteAddress MAC_VPN_IP -Action Allow
+
+     This shares the iPhone connection only with the Mac's VPN address.
+  3. Tell the Mac owner you're ready.
+
+ON A MAC
+  1. Install Homebrew (https://brew.sh), then in Terminal:   brew install socat
+  2. Run (replace IPHONE_PC_IP):
+       sudo socat TCP-LISTEN:5000,bind=IPHONE_PC_IP,reuseaddr,fork UNIX-CONNECT:/var/run/usbmuxd
+     Leave the window open while sharing. Tell the Mac owner you're ready.
+
+ON LINUX
+  1. Install the iPhone USB service and socat, e.g. on Ubuntu/Debian:
+       sudo apt install usbmuxd socat
+  2. Run (replace IPHONE_PC_IP):
+       sudo socat TCP-LISTEN:5000,bind=IPHONE_PC_IP,reuseaddr,fork UNIX-CONNECT:/var/run/usbmuxd
+     Leave the window open while sharing. Tell the Mac owner you're ready.
+
+
+PART C - MAC OWNER: INSTALL USBFLUXD (one time)
+===============================================
+usbfluxd is free, open-source software from Corellium:
+https://github.com/corellium/usbfluxd . It is built from source:
+
+  1. Install Homebrew (https://brew.sh) if you don't have it, then in Terminal:
+       brew install autoconf automake libtool pkg-config libplist
+  2. Then:
+       git clone https://github.com/corellium/usbfluxd.git
+       cd usbfluxd
+       ./autogen.sh
+       make
+       sudo make install
+  If a step fails, the usbfluxd page above lists its current build
+  requirements.
+
+
+PART D - MAC OWNER: CONNECT AND INSTALL (also every 7 days)
+===========================================================
+  1. Make sure the VPN is connected (Part A) and the iPhone owner has started
+     sharing (Part B). Ask them to keep the iPhone unlocked.
+  2. In Terminal, start usbfluxd pointing at the iPhone owner's computer
+     (replace IPHONE_PC_IP):
+       sudo usbfluxd -f -r IPHONE_PC_IP:5000
+     Leave this window open. usbfluxd temporarily takes over the Mac's iPhone
+     connection service and adds the remote iPhone to it.
+  3. In a second Terminal window, check the iPhone is visible:
+       ~/allele-flutter/bin/flutter devices
+     (or just "flutter devices" if Flutter was installed separately).
+     The iPhone owner's iPhone should be listed. If it isn't, see TROUBLESHOOTING.
+  4. If the iPhone shows a "Trust This Computer?" prompt, the iPhone owner taps
+     Trust and enters the passcode.
+  5. Double-click "Install Allele Collect.command" in the unzipped Allele folder
+     and follow it, exactly as in the main guide (Part 4). When asked, choose the
+     remote iPhone.
+  6. First install only: the iPhone owner turns on Developer Mode if it wasn't
+     available before (the iPhone restarts; the Mac owner runs the installer
+     again afterwards), and trusts the developer:
+       Settings > General > VPN & Device Management > the Apple ID > Trust.
+  7. When the app opens on the iPhone: done. Go to AFTERWARDS.
+
+
+AFTERWARDS (every time)
+=======================
+MAC OWNER
+  - In the usbfluxd window press Ctrl+C. This gives the Mac its normal iPhone
+    connection service back. If plugged-in devices behave oddly later, restart
+    the Mac.
+IPHONE OWNER
+  - Windows: in PowerShell as Administrator:
+      netsh interface portproxy delete v4tov4 listenaddress=IPHONE_PC_IP listenport=5000
+      Remove-NetFirewallRule -DisplayName "Allele iPhone share"
+  - Mac/Linux: press Ctrl+C in the socat window.
+  - Unplug the iPhone.
+BOTH
+  - Disconnect the VPN (Tailscale: Disconnect; WireGuard: Deactivate) until
+    the next renewal.
+  - If the iPhone owner's Apple ID was used on the Mac: remove it in Xcode >
+    Settings > Accounts.
+
+
+TROUBLESHOOTING
+===============
+- ping fails: check both computers show the VPN as connected; on WireGuard,
+  check the router port forward and the public IP in "Endpoint".
+- "flutter devices" doesn't list the iPhone:
+    * Is usbfluxd still running, with no errors in its window?
+    * Is the iPhone owner's sharing running (Part B) and the iPhone unlocked?
+    * Windows: does iTunes show the iPhone? Was the portproxy command run as
+      Administrator with the right addresses?
+    * Test the path: on the Mac run   nc -vz IPHONE_PC_IP 5000
+      It should say "succeeded".
+- The iPhone is listed but installing fails or hangs: this is the iOS 17+
+  limitation described at the top. Use a fallback (meet in person, Android
+  scan, or TestFlight).
+- "Maximum number of apps", signing errors, "Untrusted Developer": see the
+  main guide's troubleshooting.
+
+Questions: Administrator@allelejeans.com
