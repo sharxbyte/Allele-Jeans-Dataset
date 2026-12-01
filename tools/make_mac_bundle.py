@@ -22,6 +22,14 @@ EXTRA = {
     "mac/Install Allele Collect.command": "Install Allele Collect.command",
     "iPhone-sideload-instructions.txt": "READ ME FIRST - iPhone instructions.txt",
     "remote installation using someone elses mac to compile it.txt": "remote installation using someone elses mac to compile it.txt",
+    # Remote installation helpers: Mac owner's scripts, and the iPhone owner's
+    # Windows scripts (to forward; they can also run them straight from GitHub).
+    "mac/connect-remote-iphone-virtualhere.command": "remote install scripts/Mac owner/connect-remote-iphone-virtualhere.command",
+    "mac/install-usbfluxd.command": "remote install scripts/Mac owner/install-usbfluxd.command",
+    "mac/connect-remote-iphone-usbfluxd.command": "remote install scripts/Mac owner/connect-remote-iphone-usbfluxd.command",
+    "windows/share-iphone-virtualhere.ps1": "remote install scripts/iPhone owner (Windows)/share-iphone-virtualhere.ps1",
+    "windows/share-iphone-usbfluxd.ps1": "remote install scripts/iPhone owner (Windows)/share-iphone-usbfluxd.ps1",
+    "windows/stop-sharing-iphone.ps1": "remote install scripts/iPhone owner (Windows)/stop-sharing-iphone.ps1",
 }
 
 
