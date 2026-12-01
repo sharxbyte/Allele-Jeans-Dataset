@@ -10,6 +10,16 @@ Participants' phones send their submission straight into **your** Google Drive.
 - Your Drive and the `Allele Collect` folder are **not shared** with anyone.
 - An optional shared key (`UPLOAD_KEY`) blocks random callers. Anyone who unpacks the app could find it, so treat it as a spam filter, not a password. Worst case, someone uploads junk files into the intake folder, which you can delete.
 
+## Storage guard
+
+- **Before a submission starts,** the app asks whether the whole submission fits. If it doesn't, nothing is uploaded, so you never get half-finished submissions. The participant sees "Allele's storage is full right now…", and the submission stays on their phone. The app offers it again each time it opens.
+- **Every file is checked again** when its upload starts, in case several phones upload at once.
+- **Reserve:** 1 GB is kept free for Gmail and Photos. Change it with the script property `RESERVE_MB`.
+- **Email warnings** go to the script owner's address, at most every 12 hours, when:
+  - free space above the reserve drops below 2 GB (change with `WARN_BELOW_MB`), or
+  - an upload is refused.
+- On Google Workspace with pooled storage, Google may report no per-user limit. The guard then allows uploads, and your admin console shows the pool's usage.
+
 ## Cost
 
 | | Free Gmail | Google Workspace |
@@ -29,11 +39,12 @@ Each participant makes about 15 calls and is about 40–100 MB, so 200 participa
 3. Open **Project Settings** (gear icon):
    - Tick **Show "appsscript.json" manifest file in editor**, then replace that file's contents with [`apps_script/appsscript.json`](apps_script/appsscript.json).
    - Optional but recommended: under **Script properties**, add `UPLOAD_KEY` with a long random value.
+   - Optional: `RESERVE_MB` (space to keep free, default `1024`) and `WARN_BELOW_MB` (low-space email threshold, default `2048`).
 4. Choose **Deploy › New deployment**, click the gear, and select **Web app**:
    - *Execute as:* **Me**
    - *Who has access:* **Anyone**
 
-   Click **Deploy**, then **Authorize access**. Google will warn that the app is unverified, because it's your own script. Click *Advanced › Go to Allele Collect intake*, then **Allow**.
+   Click **Deploy**, then **Authorize access**. The script asks to manage Drive files, edit Sheets, connect to Google's upload service, send email as you (only for the storage warnings) and see your email address (to know where to send them). Google will warn that the app is unverified, because it's your own script. Click *Advanced › Go to Allele Collect intake*, then **Allow**.
 5. Copy the **Web app URL** (ending in `/exec`).
 6. Check it works: open the URL in a browser. It should show `{"ok":true,"service":"allele-collect-upload"}`.
 7. Give the URL, and the key if you set one, to whoever builds the app. They are passed in at build time, not stored in the code:

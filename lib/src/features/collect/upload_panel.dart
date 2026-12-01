@@ -146,7 +146,7 @@ class _UploadPanelState extends State<UploadPanel> {
         ]);
       case _Phase.failed:
         body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Upload did not finish', style: t.titleSmall),
+          Text(_error == UploadException.storageFull ? 'Waiting for space at Allele' : 'Upload did not finish', style: t.titleSmall),
           Text('$_error\nYour files are safe on this phone. Retry now, or the app will offer again next time it opens.'),
           FilledButton(onPressed: _check, child: const Text('Retry upload')),
         ]);

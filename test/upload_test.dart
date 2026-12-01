@@ -16,6 +16,8 @@ class _FakeServer {
   final List<String> calls = [];
   final Map<String, Map<String, dynamic>> _results = {};
   bool failOnce = true;
+  int? freeBytes; // null = unlimited
+  int? checkedTotal;
   int _n = 0;
 
   String get base => 'http://127.0.0.1:${server.port}';
@@ -35,6 +37,11 @@ class _FakeServer {
       Map<String, dynamic> result;
       if (body['key'] != 'k123') {
         result = {'ok': false, 'error': 'unauthorised'};
+      } else if (body['action'] == 'check') {
+        checkedTotal = body['total'] as int;
+        result = (freeBytes != null && checkedTotal! > freeBytes!)
+            ? {'ok': false, 'error': 'storage_full', 'code': 'storage_full'}
+            : {'ok': true, 'freeMb': null};
       } else if (body['action'] == 'start') {
         final id = 'f${_n++}';
         stored[id] = BytesBuilder();
@@ -153,6 +160,21 @@ void main() {
     final up = CollectUploader(endpointOverride: '${fake.base}/exec', keyOverride: 'wrong');
     await expectLater(up.uploadFolder(dir), throwsA(isA<UploadException>()));
     expect(fake.calls.length, 1);
+    up.close();
+  });
+
+  test('storage full: nothing is uploaded and the submission stays pending', () async {
+    fake.freeBytes = 1024 * 1024; // 1 MB left, submission is ~16 MB
+    final up = CollectUploader(endpointOverride: '${fake.base}/exec', keyOverride: 'k123');
+    await expectLater(
+        up.uploadFolder(dir), throwsA(isA<UploadException>().having((e) => e.code, 'code', 'storage_full')));
+    expect(fake.calls, ['check ']); // no file was started
+    expect(CollectUploader.isFinished(dir), isFalse);
+    // Space freed: the same submission uploads in full.
+    fake.freeBytes = null;
+    await up.uploadFolder(dir);
+    expect(CollectUploader.isFinished(dir), isTrue);
+    expect(fake.checkedTotal, greaterThan(CollectUploader.chunkBytes * 2));
     up.close();
   });
 }

@@ -33,6 +33,15 @@ const REQUIRED_FILES = ['meta.json', 'measurements.csv', 'capture.json', 'front.
 const CONSENT_RE = /^consent\/((training_consent|dataset_trust_agreement)\.(json|md)|signature_(training_consent|dataset_trust_agreement)\.png)$/;
 const MIME = { json: 'application/json', csv: 'text/csv', jpg: 'image/jpeg', png: 'image/png', mp4: 'video/mp4', md: 'text/markdown' };
 
+// Storage guard. Space kept free for the account's other uses (Gmail, Photos);
+// override with script property RESERVE_MB. The owner is emailed when free
+// space falls below WARN_BELOW_MB (script property, default 2048) or an upload
+// is refused, at most every WARN_EVERY_HOURS.
+const DEFAULT_RESERVE_MB = 1024;
+const DEFAULT_WARN_BELOW_MB = 2048;
+const WARN_EVERY_HOURS = 12;
+const MB = 1024 * 1024;
+
 function doGet() {
   return json_({ ok: true, service: 'allele-collect-upload' });
 }
@@ -44,6 +53,7 @@ function doPost(e) {
     if (key && req.key !== key) return json_({ ok: false, error: 'unauthorised' });
     if (!PID_RE.test(req.pid || '')) return json_({ ok: false, error: 'bad participant id' });
     if (!SID_RE.test(req.sid || '')) return json_({ ok: false, error: 'bad submission id' });
+    if (req.action === 'check') return json_(check_(Number(req.total)));
     if (req.action === 'start') return json_(start_(req));
     if (req.action === 'finalize') return json_(finalize_(req));
     return json_({ ok: false, error: 'unknown action' });
@@ -52,10 +62,46 @@ function doPost(e) {
   }
 }
 
+/** Storage the uploads may still use, in bytes (Infinity when Google reports no limit). */
+function spaceLeft_() {
+  const limit = DriveApp.getStorageLimit();
+  if (!(limit > 0)) return Infinity; // e.g. pooled Workspace storage: no per-user figure
+  const reserve = Number(PropertiesService.getScriptProperties().getProperty('RESERVE_MB') || DEFAULT_RESERVE_MB) * MB;
+  return limit - DriveApp.getStorageUsed() - reserve;
+}
+
+/** Called before a submission starts: refuses if the whole submission will not fit. */
+function check_(total) {
+  if (!(total >= 0)) return { ok: false, error: 'bad size' };
+  const left = spaceLeft_();
+  if (total > left) {
+    warnOwner_('An upload of ' + Math.ceil(total / MB) + ' MB was refused: only ' + Math.max(0, Math.floor(left / MB)) +
+      ' MB is free above the reserve. Submissions wait on participants\' phones until space is freed.');
+    return { ok: false, error: 'storage_full', code: 'storage_full' };
+  }
+  return { ok: true, freeMb: left === Infinity ? null : Math.floor(left / MB) };
+}
+
+/** Emails the script owner (throttled). Failures here never block uploads. */
+function warnOwner_(message) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const last = Number(props.getProperty('LAST_WARNING_MS') || 0);
+    if (Date.now() - last < WARN_EVERY_HOURS * 3600 * 1000) return;
+    props.setProperty('LAST_WARNING_MS', String(Date.now()));
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Allele Collect: Google Drive storage', message +
+      '\n\nFree space by deleting files, moving finished submissions elsewhere, or adding Google One storage.');
+  } catch (err) {
+    console.warn('warning email failed: ' + err);
+  }
+}
+
 /** Returns a resumable upload URL for one file of one participant. */
 function start_(req) {
   const size = Number(req.size);
   if (!(size >= 0 && size <= MAX_BYTES)) return { ok: false, error: 'bad size' };
+  // Backstop when several phones upload at once.
+  if (size > spaceLeft_()) return check_(size);
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   let t;
@@ -109,6 +155,12 @@ function finalize_(req) {
       if (/^[a-z0-9_]+$/i.test(k) && k !== 'participant_id' && k !== 'submission_id') row[k] = summary[k];
     });
     upsertRow_(row);
+    const left = spaceLeft_();
+    const warnBelow = Number(PropertiesService.getScriptProperties().getProperty('WARN_BELOW_MB') || DEFAULT_WARN_BELOW_MB) * MB;
+    if (left < warnBelow) {
+      warnOwner_('Google Drive is getting full: ' + Math.max(0, Math.floor(left / MB)) + ' MB left above the reserve ' +
+        '(about ' + Math.max(0, Math.floor(left / (80 * MB))) + ' more submissions).');
+    }
     return { ok: true, missing: missing };
   } finally {
     lock.releaseLock();

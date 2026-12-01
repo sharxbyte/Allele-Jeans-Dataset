@@ -64,6 +64,8 @@ class CollectUploader {
     final files = filesOf(dir);
     final total = files.fold<int>(0, (s, rel) => s + File('${dir.path}/$rel').lengthSync());
     int sent = files.where(state.done.contains).fold<int>(0, (s, rel) => s + File('${dir.path}/$rel').lengthSync());
+    // Nothing starts unless the whole remaining submission fits in Allele's storage.
+    if (!state.finalized) await _call({'action': 'check', 'pid': pid, 'sid': sid, 'total': total - sent});
     for (final rel in files) {
       if (state.done.contains(rel)) continue;
       final f = File('${dir.path}/$rel');
@@ -108,10 +110,11 @@ class CollectUploader {
         final text = await res.transform(utf8.decoder).join();
         if (res.statusCode != 200) throw UploadException('Upload service error ${res.statusCode}.');
         final j = jsonDecode(text) as Map<String, dynamic>;
+        if (j['code'] == 'storage_full') throw const UploadException(UploadException.storageFull, code: 'storage_full');
         if (j['ok'] != true) throw UploadException('Upload refused: ${j['error']}');
         return j;
       } on UploadException catch (e) {
-        if (e.message.startsWith('Upload refused') || attempt >= 3) rethrow;
+        if (e.code != null || e.message.startsWith('Upload refused') || attempt >= 3) rethrow;
       } on IOException {
         if (attempt >= 3) rethrow;
       } on FormatException {
@@ -224,8 +227,11 @@ class _State {
 }
 
 class UploadException implements Exception {
+  static const storageFull = "Allele's storage is full right now. Your submission is saved on this phone and will be sent "
+      'later; the app offers it again each time it opens.';
   final String message;
-  const UploadException(this.message);
+  final String? code; // 'storage_full' when the server has no room
+  const UploadException(this.message, {this.code});
   @override
   String toString() => message;
 }
