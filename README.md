@@ -24,6 +24,8 @@ Get the APK from the [Releases](../../releases) page. Allow "install unknown app
 
 ## Install on iPhone
 
+**Testers:** follow [iPhone-sideload-instructions.txt](iPhone-sideload-instructions.txt) (free, using Sideloadly).
+
 Builds come from the **iOS build** GitHub Actions workflow (`.github/workflows/ios.yml`). It runs on a macOS runner on every `v*` tag, or on demand from the Actions tab. There are three routes:
 
 | Route | Apple account | Lasts | What the participant does |

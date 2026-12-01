@@ -1,0 +1,113 @@
+ALLELE COLLECT - INSTALLING ON AN IPHONE
+========================================
+
+The test app isn't on the App Store, so iPhones install it with a free
+computer program called Sideloadly. You do this once, then about once a week
+to keep the app running. The first time takes about 20 minutes.
+
+WHAT YOU NEED
+-------------
+- An iPhone with iOS 15.5 or newer.
+- A Windows PC or a Mac.
+- The iPhone's charging/USB cable.
+- Your Apple ID (the account you use for the App Store) and your phone nearby
+  for the sign-in code.
+
+Sideloadly is free. It doesn't need an account, and it doesn't send you emails
+or adverts. Your Apple ID is used only to sign the app so your iPhone accepts
+it. If you'd rather not use your main Apple ID, you can make a free second
+Apple ID at appleid.apple.com and use that instead.
+
+
+STEP 1 - DOWNLOAD THE APP FILE (on the computer)
+------------------------------------------------
+Download this file and remember where it is saved:
+
+  https://github.com/sharxbyte/Allele-Jeans-Dataset/releases/latest/download/allele-collect-ios-unsigned.ipa
+
+
+STEP 2 - INSTALL SIDELOADLY (on the computer)
+---------------------------------------------
+1. Go to  https://sideloadly.io  (only download it from this site).
+2. Download and install Sideloadly for Windows or Mac.
+3. WINDOWS ONLY: Sideloadly also needs Apple's iTunes and iCloud programs, and
+   it must be the versions downloaded from Apple's website, NOT the Microsoft
+   Store versions. The Sideloadly download page links to the right ones. If you
+   already have the Microsoft Store versions, uninstall them first.
+
+
+STEP 3 - CONNECT THE IPHONE
+---------------------------
+1. Plug the iPhone into the computer with the cable.
+2. Unlock the iPhone. If it asks "Trust This Computer?", tap Trust and enter
+   your passcode.
+
+
+STEP 4 - INSTALL THE APP WITH SIDELOADLY
+----------------------------------------
+1. Open Sideloadly. Your iPhone should appear in the "iDevice" box.
+2. Drag the file allele-collect-ios-unsigned.ipa onto the IPA icon in the
+   top-left corner of Sideloadly.
+3. Type your Apple ID email in the "Apple account" box.
+4. Click Start.
+5. Enter your Apple ID password when asked, then the 6-digit code that appears
+   on your iPhone or other Apple device.
+6. Wait for "Done." at the bottom of Sideloadly. The app icon (Allele Collect)
+   appears on your iPhone.
+
+Apple may email you that your Apple ID was used to sign in on a new device.
+That's expected; it's Sideloadly signing in for you.
+
+
+STEP 5 - ALLOW THE APP TO OPEN (on the iPhone, first time only)
+---------------------------------------------------------------
+A. Turn on Developer Mode (iOS 16 and newer):
+   Settings > Privacy & Security > Developer Mode (near the bottom) > turn On.
+   The iPhone restarts. After it restarts, tap "Turn On" again and enter your
+   passcode. (Developer Mode only appears in Settings after Step 4.)
+
+B. Trust the app:
+   Settings > General > VPN & Device Management > tap your Apple ID email
+   under "Developer App" > Trust > Trust. The iPhone needs internet for this.
+
+Now open Allele Collect.
+
+
+EVERY 7 DAYS
+------------
+Apps installed this way stop opening after 7 days ("unable to verify app" or
+the app closes straight away). Your information is not lost. To renew it:
+
+  Connect the iPhone, open Sideloadly, and repeat Step 4 with the same
+  Apple ID. You don't need to delete the app first, and your people and
+  saved scans stay on the phone.
+
+Optional: Sideloadly can renew automatically. Right-click its window
+(Windows) or use its menu (Mac) and turn on automatic refresh. It works while
+the computer is on and on the same Wi-Fi as the iPhone.
+
+Make sure each scan has finished uploading (the app says "Sent to Allele")
+before the 7 days are up. If an upload was interrupted, it continues after
+you renew the app and open it.
+
+
+TROUBLESHOOTING
+---------------
+- Sideloadly doesn't see the iPhone: unlock the phone, try another cable or
+  USB port, and on Windows make sure iTunes is the Apple-website version.
+  Open iTunes once and check it shows the iPhone.
+- "Maximum number of apps" error: a free Apple ID can have 3 sideloaded apps at
+  a time. Delete one you no longer use.
+- The app won't open after installing: do Step 5 (Developer Mode and Trust).
+- Sign-in fails: check the Apple ID email and password. If you use a 2-factor
+  code, enter it within a minute of it appearing.
+
+
+REMOVING IT LATER
+-----------------
+Delete the app like any other app. You can turn Developer Mode back off in
+Settings > Privacy & Security > Developer Mode. Your submitted scans stay with
+Allele under the agreement you signed. Email Administrator@allelejeans.com to
+withdraw.
+
+Questions: Administrator@allelejeans.com
