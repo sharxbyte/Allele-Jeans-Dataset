@@ -42,6 +42,12 @@ const DEFAULT_WARN_BELOW_MB = 2048;
 const WARN_EVERY_HOURS = 12;
 const MB = 1024 * 1024;
 
+// Possible-spam alert: when one person has more complete submissions than
+// SPAM_THRESHOLD (script property, default 10), email ALERT_EMAIL (script
+// property; defaults to this Google account) — again every further 10. Advisory
+// only: nothing is blocked or deleted.
+const DEFAULT_SPAM_THRESHOLD = 10;
+
 function doGet() {
   return json_({ ok: true, service: 'allele-collect-upload' });
 }
@@ -82,14 +88,50 @@ function check_(total) {
   return { ok: true, freeMb: left === Infinity ? null : Math.floor(left / MB) };
 }
 
-/** Emails the script owner (throttled). Failures here never block uploads. */
+function alertAddress_() {
+  return PropertiesService.getScriptProperties().getProperty('ALERT_EMAIL') || Session.getEffectiveUser().getEmail();
+}
+
+/** Complete submissions recorded for one person in the index sheet. */
+function completeSubmissions_(pid) {
+  const sh = index_();
+  const last = sh.getLastRow();
+  if (last < 2) return 0;
+  const headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const pCol = headers.indexOf('participant_id'), fCol = headers.indexOf('files_complete');
+  if (pCol < 0 || fCol < 0) return 0;
+  const rows = sh.getRange(2, 1, last - 1, headers.length).getValues();
+  return rows.filter(function (r) { return r[pCol] === pid && r[fCol] === 'yes'; }).length;
+}
+
+/** Emails a possible-spam alert when a person passes the threshold (then every +10). */
+function spamCheck_(pid) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const limit = Number(props.getProperty('SPAM_THRESHOLD') || DEFAULT_SPAM_THRESHOLD);
+    const n = completeSubmissions_(pid);
+    if (n <= limit) return;
+    const key = 'SPAM_ALERTED_' + pid;
+    const alerted = Number(props.getProperty(key) || 0);
+    if (alerted && n < alerted + 10) return;
+    props.setProperty(key, String(n));
+    MailApp.sendEmail(alertAddress_(), 'Allele Collect: possible spam from ' + pid,
+      'Participant ' + pid + ' now has ' + n + ' complete submissions (alert threshold: ' + limit + ').\n\n' +
+      'Nothing was blocked. Review Allele Collect/dataset/subjects/' + pid + '/ and the index sheet; ' +
+      'delete submissions that look invalid. Next alert for this participant at ' + (n + 10) + ' submissions.');
+  } catch (err) {
+    console.warn('spam alert failed: ' + err);
+  }
+}
+
+/** Emails the owner (throttled). Failures here never block uploads. */
 function warnOwner_(message) {
   try {
     const props = PropertiesService.getScriptProperties();
     const last = Number(props.getProperty('LAST_WARNING_MS') || 0);
     if (Date.now() - last < WARN_EVERY_HOURS * 3600 * 1000) return;
     props.setProperty('LAST_WARNING_MS', String(Date.now()));
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Allele Collect: Google Drive storage', message +
+    MailApp.sendEmail(alertAddress_(), 'Allele Collect: Google Drive storage', message +
       '\n\nFree space by deleting files, moving finished submissions elsewhere, or adding Google One storage.');
   } catch (err) {
     console.warn('warning email failed: ' + err);
@@ -155,6 +197,7 @@ function finalize_(req) {
       if (/^[a-z0-9_]+$/i.test(k) && k !== 'participant_id' && k !== 'submission_id') row[k] = summary[k];
     });
     upsertRow_(row);
+    if (missing.length === 0) spamCheck_(req.pid);
     const left = spaceLeft_();
     const warnBelow = Number(PropertiesService.getScriptProperties().getProperty('WARN_BELOW_MB') || DEFAULT_WARN_BELOW_MB) * MB;
     if (left < warnBelow) {

@@ -20,6 +20,10 @@ Participants' phones send their submission straight into **your** Google Drive.
   - an upload is refused.
 - On Google Workspace with pooled storage, Google may report no per-user limit. The guard then allows uploads, and your admin console shows the pool's usage.
 
+## Possible-spam alert
+
+When one participant ID has more than `SPAM_THRESHOLD` complete submissions (default 10), the script emails `ALERT_EMAIL`, and again every 10 more. It never blocks or deletes anything: repeat submissions from the same person (different days or clothing) are wanted. The alert is just a prompt to look.
+
 ## Cost
 
 | | Free Gmail | Google Workspace |
@@ -40,6 +44,7 @@ Each participant makes about 15 calls and is about 40–100 MB, so 200 participa
    - Tick **Show "appsscript.json" manifest file in editor**, then replace that file's contents with [`apps_script/appsscript.json`](apps_script/appsscript.json).
    - Optional but recommended: under **Script properties**, add `UPLOAD_KEY` with a long random value.
    - Optional: `RESERVE_MB` (space to keep free, default `1024`) and `WARN_BELOW_MB` (low-space email threshold, default `2048`).
+   - Optional: `ALERT_EMAIL`, where warnings go (default: this Google account). It must be a real inbox: GitHub `…@users.noreply.github.com` addresses do not receive mail. Also `SPAM_THRESHOLD` (default `10`, see below).
 4. Choose **Deploy › New deployment**, click the gear, and select **Web app**:
    - *Execute as:* **Me**
    - *Who has access:* **Anyone**
