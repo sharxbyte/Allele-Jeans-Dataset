@@ -1,0 +1,157 @@
+name: iOS build
+
+# Builds Allele Collect on a macOS runner and produces, depending on settings:
+#   1. unsigned IPA (always) — participants sideload it with their own Apple ID
+#      (Sideloadly / AltStore). Free Apple IDs sign it for 7 days.
+#   2. ad-hoc IPA (repo variable IOS_ADHOC = true) — signed for the iPhones whose
+#      UDIDs are in your Ad Hoc provisioning profile. Needs a paid Apple
+#      Developer account; installs for up to a year (profile lifetime).
+#   3. TestFlight upload (repo variable IOS_TESTFLIGHT = true) — needs a paid
+#      account and an App Store Connect app record.
+#
+# Secrets (Settings > Environments > appstore, used by jobs 2 and 3):
+#   IOS_DIST_P12_BASE64    Apple Distribution certificate (.p12), base64-encoded
+#   IOS_DIST_P12_PASSWORD  password of the .p12
+#   IOS_ADHOC_PROFILE_BASE64  Ad Hoc provisioning profile, base64 (job 2)
+#   IOS_PROFILE_BASE64     App Store provisioning profile, base64 (job 3)
+#   ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8   App Store Connect API key (job 3)
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # attach IPAs to the GitHub release on tag builds
+
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+
+jobs:
+  unsigned:
+    name: Unsigned IPA (sideload)
+    runs-on: macos-15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Test
+        run: |
+          flutter pub get
+          flutter test
+
+      - name: Build archive (no signing)
+        run: flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER"
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/sideload/Payload
+          cp -R build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app build/sideload/Payload/
+          (cd build/sideload && zip -qry ../allele-collect-unsigned.ipa Payload)
+          ls -la build/allele-collect-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: allele-collect-ios-unsigned
+          path: build/allele-collect-unsigned.ipa
+          retention-days: 30
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" build/allele-collect-unsigned.ipa --clobber
+
+  adhoc:
+    name: Ad-hoc IPA (registered UDIDs)
+    if: vars.IOS_ADHOC == 'true'
+    runs-on: macos-15
+    environment: appstore # waits for a required reviewer, if one is configured
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build archive (no signing)
+        run: |
+          flutter pub get
+          flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER"
+
+      - name: Sign and export (ad-hoc)
+        env:
+          P12: ${{ secrets.IOS_DIST_P12_BASE64 }}
+          P12_PW: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_ADHOC_PROFILE_BASE64 }}
+        run: |
+          bash ios/ci/sign_and_export.sh ad-hoc
+          cp build/ios/ipa/*.ipa build/allele-collect-adhoc.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allele-collect-ios-adhoc
+          path: build/allele-collect-adhoc.ipa
+          retention-days: 30
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" build/allele-collect-adhoc.ipa --clobber
+
+      - name: Clean up signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/ci.keychain-db" || true
+          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/app.mobileprovision"
+
+  testflight:
+    name: TestFlight upload
+    if: vars.IOS_TESTFLIGHT == 'true'
+    runs-on: macos-15
+    environment: appstore
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build archive (no signing)
+        run: |
+          flutter pub get
+          flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER"
+
+      - name: Sign and export (App Store)
+        env:
+          P12: ${{ secrets.IOS_DIST_P12_BASE64 }}
+          P12_PW: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROFILE_BASE64 }}
+        run: bash ios/ci/sign_and_export.sh app-store
+
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcrun altool --upload-app -t ios -f build/ios/ipa/*.ipa \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Clean up signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/ci.keychain-db" || true
+          rm -rf ~/.appstoreconnect "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/app.mobileprovision"
