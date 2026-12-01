@@ -37,6 +37,17 @@ class CollectExporter {
     return d;
   }
 
+  static Future<Directory> participantDir(String participantId) async => Directory('${(await baseDir()).path}/$participantId');
+
+  /// Exported participant folders whose upload has not finished.
+  static Future<List<Directory>> pendingUploads(bool Function(Directory) finished) async {
+    final base = await baseDir();
+    return [
+      for (final e in base.listSync())
+        if (e is Directory && File('${e.path}/meta.json').existsSync() && !finished(e)) e,
+    ];
+  }
+
   static Future<File> export(CollectRecord r, CollectCapture c, {required Map<String, String> consentTexts, required String appVersion}) async {
     final base = await baseDir();
     final dir = Directory('${base.path}/${r.participantId}');
@@ -59,6 +70,8 @@ class CollectExporter {
       await File(c.videoPath!).copy('${dir.path}/turn.mp4');
     }
     await text('measurements.csv', r.measurementsCsv());
+    // Local only: the label row sent to the index sheet when uploading.
+    await text('summary.json', jsonEncode(r.summaryRow(appVersion: appVersion, platform: c.platform, deviceModel: c.deviceModel)));
     await text(
         'meta.json',
         enc.convert({
@@ -105,7 +118,12 @@ class CollectExporter {
     if (await zf.exists()) await zf.delete();
     final encoder = ZipFileEncoder();
     encoder.create(zipPath, level: ZipFileEncoder.STORE); // video/JPEG don't compress
-    await encoder.addDirectory(dir, includeDirName: true);
+    for (final e in dir.listSync(recursive: true)) {
+      if (e is! File) continue;
+      final rel = e.path.substring(dir.path.length + 1).replaceAll('\\', '/');
+      if (rel == 'summary.json' || rel == 'upload_state.json') continue;
+      await encoder.addFile(e, '${r.participantId}/$rel', ZipFileEncoder.STORE);
+    }
     await encoder.close();
     return zf;
   }

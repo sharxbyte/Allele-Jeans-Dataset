@@ -9,8 +9,10 @@ import '../hardware/services/vio_motion_engine.dart';
 import 'collect_capture_screen.dart';
 import 'collect_export.dart';
 import 'collect_models.dart';
+import 'collect_upload.dart';
 import 'consent_screens.dart';
 import 'measurement_entry_screen.dart';
+import 'upload_panel.dart';
 
 const String kCollectAppVersion = 'collect-0.1.0';
 
@@ -34,12 +36,22 @@ class _CollectFlowState extends State<CollectFlow> {
   File? _zip;
   String? _error;
   bool _adult = false, _isSelf = false;
+  Directory? _exportDir;
+  List<Directory> _pending = const [];
 
   @override
   void initState() {
     super.initState();
     _reset();
     _loadTexts();
+    _loadPending();
+  }
+
+  /// Earlier submissions that were exported but not (fully) uploaded.
+  Future<void> _loadPending() async {
+    if (!CollectUploader.configured) return;
+    final p = await CollectExporter.pendingUploads(CollectUploader.isFinished);
+    if (mounted) setState(() => _pending = p);
   }
 
   Future<void> _loadTexts() async {
@@ -72,6 +84,7 @@ class _CollectFlowState extends State<CollectFlow> {
     try {
       _zip = await CollectExporter.export(_record, _capture,
           consentTexts: {'training_consent': _trainingText ?? '', 'dataset_trust_agreement': _datasetText ?? ''}, appVersion: kCollectAppVersion);
+      _exportDir = await CollectExporter.participantDir(_record.participantId);
       setState(() => _step = _Step.done);
     } catch (e) {
       setState(() {
@@ -113,8 +126,24 @@ class _CollectFlowState extends State<CollectFlow> {
               '1. Read and sign the Training Data Consent (and optionally the Dataset Trust agreement).\n'
               '2. Take a front photo, a side photo and a 20-second turning video, with the phone on a tripod.\n'
               '3. Take tape measurements at the marked spots, and enter them.\n'
-              '4. Export the folder and send it to Allele.\n\n'
+              '4. Send your submission to Allele.\n\n'
               'Wear fitted underwear, tights or swimwear. You will need a tape measure, a helper if possible, and about 20 minutes.'),
+          if (CollectUploader.configured) ...[
+            const SizedBox(height: 12),
+            const Card(
+              child: ListTile(
+                leading: Icon(Icons.wifi),
+                title: Text('Data use'),
+                subtitle: Text('At the end, your photos, video and measurements (usually 40–100 MB) are uploaded from this phone '
+                    'to Allele. If your mobile data is limited, connect to Wi-Fi first. The app asks before using mobile data.'),
+              ),
+            ),
+          ],
+          if (_pending.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('${_pending.length} earlier submission${_pending.length == 1 ? '' : 's'} not yet sent', style: t.titleSmall),
+            UploadPanel(key: ValueKey(_pending.length), folders: _pending, onFinished: _loadPending),
+          ],
           const SizedBox(height: 8),
           Text('Participant ID: ${_record.participantId}', style: t.bodySmall),
           const SizedBox(height: 20),
@@ -212,18 +241,29 @@ class _CollectFlowState extends State<CollectFlow> {
           const SizedBox(height: 12),
           Text('Thank you! Participant ${_record.participantId} is saved.', style: t.titleMedium, textAlign: TextAlign.center),
           const SizedBox(height: 8),
-          SelectableText('Saved to:\n${_zip?.path ?? ''}', textAlign: TextAlign.center),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            icon: const Icon(Icons.share),
-            label: const Text('Send to Allele (share the .zip)'),
-            onPressed: _zip == null ? null : () => CollectExporter.share(_zip!, _record.participantId),
-          ),
+          SelectableText('Saved on this phone:\n${_zip?.path ?? ''}', textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          if (CollectUploader.configured && _exportDir != null && _record.trainingConsent != null)
+            UploadPanel(key: ValueKey(_exportDir!.path), folders: [_exportDir!], onFinished: _loadPending),
+          const SizedBox(height: 8),
+          if (CollectUploader.configured)
+            OutlinedButton.icon(
+              icon: const Icon(Icons.share),
+              label: const Text('Or share the .zip yourself'),
+              onPressed: _zip == null ? null : () => CollectExporter.share(_zip!, _record.participantId),
+            )
+          else
+            FilledButton.icon(
+              icon: const Icon(Icons.share),
+              label: const Text('Send to Allele (share the .zip)'),
+              onPressed: _zip == null ? null : () => CollectExporter.share(_zip!, _record.participantId),
+            ),
           const SizedBox(height: 8),
           OutlinedButton(
               onPressed: () => setState(() {
                     _reset();
                     _step = _Step.welcome;
+                    _loadPending();
                   }),
               child: const Text('Start the next participant')),
         ]);

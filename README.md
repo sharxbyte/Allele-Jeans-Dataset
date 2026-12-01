@@ -10,7 +10,7 @@ Each participant:
 3. Enters contact details.
 4. Takes a front photo, a side photo and a ~22-second turning video, with the phone on a tripod and spoken guidance.
 5. Gets the photos back with numbered yellow guide lines at each tape site, and fills in the tape table: body height, plus for each site the tape height, a relaxed reading and a snug reading.
-6. Exports a folder and a `.zip`, and shares it with Allele.
+6. Saves a folder and a `.zip`, then uploads it to Allele's Google Drive automatically (only with a signed training consent). The app shows the size first and asks before using mobile data. The `.zip` can also be shared manually.
 
 This build has **no sign-in and no encryption**: exports are plain files meant to be sent to Allele.
 
@@ -56,6 +56,12 @@ flutter build ipa --release          # iOS — macOS with Xcode only
 - No platform channel is needed on iOS. Hardware details fall back to defaults, and the video is exported raw. The Android-only `HardwareProfiler.kt` just adds lens intrinsics to the export.
 - CI: `.github/workflows/ios.yml` (GitHub Actions, macOS runner; see "Install on iPhone"). `codemagic.yaml` is an alternative for Codemagic. Building locally in Xcode with your own signing works too.
 - Test on physical devices: Google ML Kit pose detection does not run on the iOS simulator.
+
+## Automatic upload and the dataset
+
+- **Upload intake:** `server/` contains a Google Apps Script. You deploy it once in the Google account that should own the data; see [server/README.md](server/README.md) for setup, safety and cost. Builds receive its URL with `--dart-define=ALLELE_UPLOAD_URL=…` (and optionally `ALLELE_UPLOAD_KEY`). Without a URL, automatic upload is off.
+- **Drive layout:** `Allele Collect/dataset/subjects/<ID>/` holds images, video and labels, plus an index Google Sheet with one label row per participant. `Allele Collect/private/` holds consents and contacts, which are never part of the dataset.
+- **Labelled dataset:** `python tools/build_dataset.py "<Drive>/Allele Collect/dataset/subjects" [zips/] -o out --frames 36` writes `labels.csv` (wide), `labels_long.csv`, `splits.csv` (train/val/test by person), `qc_report.csv` and `subjects/`. It accepts synced Drive folders and shared `.zip` files.
 
 ## Export layout
 

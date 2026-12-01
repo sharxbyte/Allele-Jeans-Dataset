@@ -26,6 +26,9 @@ permissions:
 
 env:
   BUILD_NUMBER: ${{ github.run_number }}
+  # Upload intake (server/README.md). Empty = no automatic upload; participants share the .zip.
+  ALLELE_UPLOAD_URL: ${{ secrets.ALLELE_UPLOAD_URL }}
+  ALLELE_UPLOAD_KEY: ${{ secrets.ALLELE_UPLOAD_KEY }}
 
 jobs:
   unsigned:
@@ -47,7 +50,7 @@ jobs:
           flutter test
 
       - name: Build archive (no signing)
-        run: flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER"
+        run: flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER" --dart-define=ALLELE_UPLOAD_URL="$ALLELE_UPLOAD_URL" --dart-define=ALLELE_UPLOAD_KEY="$ALLELE_UPLOAD_KEY"
 
       - name: Package unsigned IPA
         run: |
@@ -85,7 +88,7 @@ jobs:
       - name: Build archive (no signing)
         run: |
           flutter pub get
-          flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER"
+          flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER" --dart-define=ALLELE_UPLOAD_URL="$ALLELE_UPLOAD_URL" --dart-define=ALLELE_UPLOAD_KEY="$ALLELE_UPLOAD_KEY"
 
       - name: Sign and export (ad-hoc)
         env:
@@ -130,7 +133,7 @@ jobs:
       - name: Build archive (no signing)
         run: |
           flutter pub get
-          flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER"
+          flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER" --dart-define=ALLELE_UPLOAD_URL="$ALLELE_UPLOAD_URL" --dart-define=ALLELE_UPLOAD_KEY="$ALLELE_UPLOAD_KEY"
 
       - name: Sign and export (App Store)
         env:

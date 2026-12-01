@@ -7,7 +7,7 @@ Version 0.1 · 26 November 2026
 - You are giving **Alexander Leslie, doing business as Allele Jeans Company ("Allele")** photos, a short turning video, your height and your body measurements, so that Allele can train and test its body-measuring app.
 - These are **sensitive personal information** under California law (body images and measurements). Allele uses them **only** to build, test and improve its sizing and fit software and products.
 - Allele will **not sell or share** your images with anyone outside Allele unless you also sign the separate **Dataset Licence and Trust Agreement**. Even then, faces, tattoos, birthmarks and other identifying features are blurred or removed first.
-- People and tools working **for** Allele (staff, contractors, cloud storage, and software tools including AI assistants) may handle your data, but only for Allele's purposes and under confidentiality.
+- People and tools working **for** Allele (staff, contractors, cloud storage such as Google Drive, and software tools including AI assistants) may handle your data, but only for Allele's purposes and under confidentiality.
 - **You can withdraw at any time** by emailing Administrator@allelejeans.com. Allele deletes your data within 45 days. Models already trained with it cannot be "untrained".
 - **Your reward:** a **10% discount on one future Allele order**, if Allele brings products to market. You get it whether or not you join the Dataset Trust, and you keep it if you later withdraw.
 - You must be **18 or older**. Taking part is voluntary. California law governs this agreement.
@@ -30,7 +30,7 @@ Only to develop, train, test, calibrate and improve Allele's body-measurement, s
 ## 4. Who can see it
 
 - Allele staff and contractors who need it for the purposes above, under confidentiality obligations.
-- Service providers that store or process data for Allele, including software and AI tools, under contracts that limit them to Allele's instructions.
+- Service providers that store or process data for Allele (such as Google Drive, where the app uploads your submission), including software and AI tools, under contracts that limit them to Allele's instructions.
 - No one else, unless you sign the Dataset Licence and Trust Agreement, or the law requires it (for example, a court order).
 
 Allele does not sell or share your personal information, as those terms are defined by California law, except as described in the Dataset Licence and Trust Agreement if you sign it.

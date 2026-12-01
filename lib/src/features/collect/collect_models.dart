@@ -142,4 +142,26 @@ class CollectRecord {
     }
     return b.toString();
   }
+
+  /// One flat row of labels for the index sheet / labels.csv. No contact
+  /// details or names (measuredBy is omitted for that reason).
+  Map<String, Object?> summaryRow({required String appVersion, required String platform, required String deviceModel}) {
+    double? r1(double? v) => v == null ? null : double.parse(v.toStringAsFixed(1));
+    return {
+      'app_version': appVersion,
+      'platform': platform,
+      'device_model': deviceModel,
+      'height_cm': r1(heightCm),
+      'weight_kg': r1(weightKg),
+      'sex': sex,
+      'stickers_used': stickersUsed,
+      'trust_member': datasetAgreement != null,
+      'training_consent_version': trainingConsent?.version,
+      for (final row in rows) ...{
+        '${row.def.id}__tape_height_cm': r1(row.tapeHeightCm),
+        '${row.def.id}__relaxed_cm': r1(row.relaxedCm),
+        '${row.def.id}__snug_cm': r1(row.snugCm),
+      },
+    };
+  }
 }
