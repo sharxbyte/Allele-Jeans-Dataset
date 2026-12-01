@@ -1,0 +1,113 @@
+ALLELE COLLECT - IPHONE OWNER: GETTING THE APP REMOTELY FROM A FRIEND'S MAC
+==========================================================================
+
+Your friend builds the app on their Mac and installs it on your iPhone over
+the internet. Your iPhone stays plugged into YOUR computer, which shares it
+with their Mac for a few minutes. You do this together, ideally on a phone or
+video call. Your part takes about 15 minutes the first time.
+
+Everything here is free. Nothing is installed on the iPhone except the Allele
+app. The app runs for 7 days, then your friend renews it the same way
+(repeat parts 3-5).
+
+YOU NEED
+- Your iPhone (iOS 15.5 or newer) and its USB cable.
+- Your computer (these steps are for Windows; Mac/Linux owners see
+  "remote installation using someone elses mac to compile it.txt").
+- An email invitation to Tailscale from your friend (they send it in part 2).
+
+While sharing, your friend's Mac can install apps on your iPhone and read its
+system logs, like any computer it's plugged into. It can't unlock the phone or
+see your passcode. Share only with the friend doing the install, and stop
+sharing afterwards (part 6).
+
+
+PART 1 - PREPARE THE IPHONE (first time, 2 minutes)
+---------------------------------------------------
+1. Turn on Developer Mode (iOS 16 and newer). Apple requires it for apps that
+   aren't from the App Store; it's like Android's "USB debugging".
+     Settings > Privacy & Security > scroll down > Developer Mode > On
+   The iPhone restarts; afterwards tap "Turn On" and enter your passcode.
+   If "Developer Mode" isn't listed yet, skip this; it appears after your
+   friend's first install attempt, and you do it then.
+2. Charge the iPhone, and set Auto-Lock to "Never" for the session if you can
+   (Settings > Display & Brightness > Auto-Lock). Set it back afterwards.
+
+
+PART 2 - PRIVATE CONNECTION (first time, 5 minutes)
+---------------------------------------------------
+1. Open the Tailscale invitation email from your friend and accept it.
+   (Tailscale is a free, private, encrypted connection between your computer
+   and theirs: https://tailscale.com)
+2. You don't need to install Tailscale yourself; the script in part 3 does
+   it. If you prefer: https://tailscale.com/download/windows , then sign in
+   with the invited account.
+   (Same home Wi-Fi as your friend? You can skip Tailscale entirely.)
+
+
+PART 3 - SHARE THE IPHONE (every time)
+--------------------------------------
+1. Open PowerShell as Administrator:
+   Start menu > type  PowerShell  > right-click "Windows PowerShell" >
+   "Run as administrator" > Yes.
+2. Copy this whole line, paste it into PowerShell (right-click pastes), and
+   press Enter:
+
+   Set-ExecutionPolicy -Scope Process Bypass -Force; irm https://raw.githubusercontent.com/sharxbyte/Allele-Jeans-Dataset/main/windows/share-iphone-virtualhere.ps1 | iex
+
+   It installs Tailscale if needed (sign in with the invited account when it
+   opens), downloads the free VirtualHere USB Server from virtualhere.com,
+   asks for your friend's Mac address (they read it to you; it starts with
+   100.), and opens the firewall for their Mac only.
+   If Windows asks to install a driver or to allow network access, allow it.
+3. It ends with a green line:  VirtualHere address  100.x.x.x:7575
+   Send that to your friend.
+4. Plug the iPhone into the computer and unlock it.
+
+
+PART 4 - WHILE YOUR FRIEND INSTALLS (every time, 5-15 minutes)
+--------------------------------------------------------------
+Keep the iPhone plugged in, unlocked and awake. Watch it for prompts:
+  - "Trust This Computer?"  > tap Trust and enter your passcode.
+  - First time: Developer Mode may only appear now. Turn it on (part 1, step 1).
+    The iPhone restarts; tell your friend, and they run the install again.
+  - First time, after install: if the app says "Untrusted Developer":
+      Settings > General > VPN & Device Management > tap the Apple ID listed
+      under "Developer App" > Trust > Trust.
+When the Allele Collect app opens on your iPhone, it's installed.
+
+
+PART 5 - IF IT DOESN'T CONNECT (backup method)
+----------------------------------------------
+If your friend can't see the iPhone after a few tries, use the backup together.
+First stop the first method (part 6), then paste this in PowerShell (as
+Administrator) instead:
+
+   Set-ExecutionPolicy -Scope Process Bypass -Force; irm https://raw.githubusercontent.com/sharxbyte/Allele-Jeans-Dataset/main/windows/share-iphone-usbfluxd.ps1 | iex
+
+It installs Apple's iTunes from apple.com if needed (for Apple's iPhone USB
+service), asks for your friend's Mac address, and prints a green
+"usbfluxd address ...:5000" to send them.
+
+If neither works: meet up and plug the iPhone into the Mac directly, or ask
+Allele about being scanned with an Android phone.
+
+
+PART 6 - STOP SHARING (every time, when finished)
+-------------------------------------------------
+PowerShell as Administrator, paste:
+
+   Set-ExecutionPolicy -Scope Process Bypass -Force; irm https://raw.githubusercontent.com/sharxbyte/Allele-Jeans-Dataset/main/windows/stop-sharing-iphone.ps1 | iex
+
+Then unplug the iPhone, and in Tailscale (taskbar icon) choose Disconnect until
+next time. Set Auto-Lock back if you changed it.
+
+
+EVERY 7 DAYS
+------------
+The app stops opening after 7 days ("unable to verify app"). Your saved scans
+and people are not lost. Arrange a short session with your friend and repeat
+parts 3, 4 and 6. Before the 7 days are up, check each scan says
+"Sent to Allele".
+
+Questions: Administrator@allelejeans.com

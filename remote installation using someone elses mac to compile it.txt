@@ -10,6 +10,8 @@ Xcode installs the app on it, signed with a free Apple developer account.
 Two people:
   MAC OWNER    - has the Mac; builds and installs the app.
   IPHONE OWNER - has the iPhone and a computer to plug it into.
+                 Windows users: the separate one-page file
+                 "iPhone owner - remote install steps.txt" has just your steps.
 
 Three ways to share the iPhone. Try them in this order:
   METHOD 1  VirtualHere (free for one device). Forwards the real USB device,

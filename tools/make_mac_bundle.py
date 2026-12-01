@@ -27,6 +27,7 @@ EXTRA = {
     "mac/connect-remote-iphone-virtualhere.command": "remote install scripts/Mac owner/connect-remote-iphone-virtualhere.command",
     "mac/install-usbfluxd.command": "remote install scripts/Mac owner/install-usbfluxd.command",
     "mac/connect-remote-iphone-usbfluxd.command": "remote install scripts/Mac owner/connect-remote-iphone-usbfluxd.command",
+    "iPhone owner - remote install steps.txt": "remote install scripts/iPhone owner (Windows)/iPhone owner - remote install steps.txt",
     "windows/share-iphone-virtualhere.ps1": "remote install scripts/iPhone owner (Windows)/share-iphone-virtualhere.ps1",
     "windows/share-iphone-usbfluxd.ps1": "remote install scripts/iPhone owner (Windows)/share-iphone-usbfluxd.ps1",
     "windows/stop-sharing-iphone.ps1": "remote install scripts/iPhone owner (Windows)/stop-sharing-iphone.ps1",
