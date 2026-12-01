@@ -59,7 +59,7 @@ flutter build ipa --release          # iOS — macOS with Xcode only
 
 - `Info.plist` already contains the camera usage text, plus `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace`. Exports appear in the **Files** app under *On My iPhone › Allele Collect*, and can also be sent with the share sheet.
 - No platform channel is needed on iOS. Hardware details fall back to defaults, and the video is exported raw. The Android-only `HardwareProfiler.kt` just adds lens intrinsics to the export.
-- CI: `.github/workflows/ios.yml` (GitHub Actions, macOS runner; see "Install on iPhone"). `codemagic.yaml` is an alternative for Codemagic. Building locally in Xcode with your own signing works too.
+- CI: `.github/workflows/ios.yml` (GitHub Actions, macOS runner; see "Install on iPhone"). Building locally in Xcode with your own signing works too.
 - Test on physical devices: Google ML Kit pose detection does not run on the iOS simulator.
 
 ## Automatic upload and the dataset

@@ -49,3 +49,6 @@ app.*.map.json
 
 # Upload settings sent privately to testers (never commit)
 allele_upload.json
+
+# Superseded files, kept locally only
+DEPRECATED/
