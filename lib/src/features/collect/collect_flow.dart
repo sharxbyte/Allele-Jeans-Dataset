@@ -17,7 +17,7 @@ import 'measurement_entry_screen.dart';
 import 'people_store.dart';
 import 'upload_panel.dart';
 
-const String kCollectAppVersion = 'collect-0.2.0';
+const String kCollectAppVersion = 'collect-0.2.1';
 
 enum _Step { people, eligibility, training, datasetChoice, dataset, contact, returning, capture, measure, exporting, done }
 

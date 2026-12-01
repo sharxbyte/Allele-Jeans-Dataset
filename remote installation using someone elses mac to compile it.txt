@@ -25,7 +25,7 @@ PLEASE READ FIRST
 * NOT TESTED YET with this app: remote USB for Xcode is unusual. If none of the
   methods works after a careful try, use a fallback: meet in person once a week
   (plug the iPhone into the Mac), or get scanned with the Allele app on an
-  Android phone.
+  Android phone. (if you need to use the test app for more than a week, which SHOULDN'T be necessary)
 * TRUST: while the iPhone is shared, the Mac has the same access as if it were
   plugged in: installing/removing apps, reading system logs, screenshots. It
   can't unlock the phone or see the passcode. Share only between people who
@@ -40,13 +40,13 @@ Whose Apple ID signs the app?
   - Or the IPHONE OWNER's: they sign in to Xcode on the Mac (Xcode > Settings >
     Accounts) and read out the 6-digit code when asked; remove it afterwards.
 
+https://developer.apple.com/account if you need to sign up, it's quick and free.
 
 ==============================================================
 STEP 1 - BOTH: A PRIVATE NETWORK
 ==============================================================
-Skip this if both computers are on the same Wi-Fi: use local addresses instead.
 
-TAILSCALE (recommended: free, uses WireGuard, no router changes)
+TAILSCALE (recommended: free,  no router changes)
   MAC OWNER
     1. Install Tailscale: https://tailscale.com/download (Mac App Store link
        there), create a free account, sign in.
@@ -60,19 +60,7 @@ TAILSCALE (recommended: free, uses WireGuard, no router changes)
        Mac/Linux: install from https://tailscale.com/download and sign in.
     3. Note your computer's address (starts with 100.).
 
-PLAIN WIREGUARD (alternative; one of you must set up a router port forward)
-  Both install WireGuard: https://www.wireguard.com/install/
-  Both: "Add empty tunnel" (keys are generated); exchange PUBLIC keys only.
-  The person who can change their router ("listener") forwards UDP 51820 to
-  their computer and looks up their public IP. Tunnels:
-    Listener:  [Interface] Address = 10.77.0.1/24, ListenPort = 51820
-               [Peer] PublicKey = (other's key), AllowedIPs = 10.77.0.2/32
-    Other:     [Interface] Address = 10.77.0.2/24
-               [Peer] PublicKey = (listener's key), AllowedIPs = 10.77.0.1/32,
-                      Endpoint = (listener's public IP):51820,
-                      PersistentKeepalive = 25
-  Activate both. Use the 10.77.0.x addresses wherever this guide says
-  "address".
+
 
 
 ==============================================================
@@ -88,7 +76,9 @@ WINDOWS (script does everything; the scripts are also in the Mac owner's zip,
   1. Open PowerShell as Administrator: Start menu > type PowerShell >
      right-click "Windows PowerShell" > Run as administrator.
   2. Paste this one line and press Enter:
+
        Set-ExecutionPolicy -Scope Process Bypass -Force; irm https://raw.githubusercontent.com/sharxbyte/Allele-Jeans-Dataset/main/windows/share-iphone-virtualhere.ps1 | iex
+
      It installs Tailscale if needed, downloads the VirtualHere USB Server
      (https://www.virtualhere.com/windows_server_software), opens the firewall
      for the Mac only (asks for the Mac's address), and starts it.
@@ -102,11 +92,6 @@ MAC
      Settings > Privacy & Security if asked).
   2. Send the Mac owner your address followed by :7575 (e.g. 100.1.2.3:7575).
   3. Plug in, unlock and Trust as above.
-LINUX
-  1. Download and run the server:
-       wget https://www.virtualhere.com/sites/default/files/usbserver/vhusbdx86_64
-       chmod +x vhusbdx86_64 && sudo ./vhusbdx86_64
-  2. Send the Mac owner your address followed by :7575. Plug in and unlock.
 
 --- METHOD 2: usbfluxd (backup) ---------------------------------------------
 WINDOWS (script does everything)
@@ -116,13 +101,9 @@ WINDOWS (script does everything)
   https://www.apple.com/itunes/download/win64 supplies Apple's iPhone USB
   service), shares that service with the Mac only, and prints the green
   "usbfluxd address" to send the Mac owner.
-MAC or LINUX
+MAC 
   Install socat (Mac: https://brew.sh then  brew install socat ;
-  Ubuntu/Debian: sudo apt install usbmuxd socat), plug in the iPhone, then run
-  (replace YOUR_ADDRESS):
-    sudo socat TCP-LISTEN:5000,bind=YOUR_ADDRESS,reuseaddr,fork UNIX-CONNECT:/var/run/usbmuxd
-  Leave it running; send the Mac owner YOUR_ADDRESS:5000.
-
+  
 --- METHOD 3: USB Network Gate or FlexiHub (trials) -------------------------
   USB Network Gate: https://www.eltima.com/products/usb-over-ethernet/
   FlexiHub:         https://www.flexihub.com/
@@ -133,7 +114,9 @@ MAC or LINUX
 
 AFTERWARDS (every time)
   Windows: PowerShell as Administrator, paste:
+
     Set-ExecutionPolicy -Scope Process Bypass -Force; irm https://raw.githubusercontent.com/sharxbyte/Allele-Jeans-Dataset/main/windows/stop-sharing-iphone.ps1 | iex
+
   Mac/Linux: quit VirtualHere Server / press Ctrl+C in the socat window /
   stop sharing in the trial product.
   Unplug the iPhone. Tailscale: click its icon > Disconnect until next time.

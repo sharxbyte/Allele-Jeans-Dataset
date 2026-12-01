@@ -82,10 +82,10 @@ void main() {
   test('consent documents: placeholders filled; drafts cannot be signed', () {
     final training = File('assets/legal/training_consent.md').readAsStringSync();
     expect(isUnfinishedLegalText(training), isFalse, reason: 'training consent must be final');
-    expect(documentVersion(training), '0.1');
+    expect(documentVersion(training), '0.2');
     final dataset = File('assets/legal/dataset_trust_agreement.md').readAsStringSync();
-    // Stays true until the cost-deduction choice in section 5 is made.
-    expect(isUnfinishedLegalText(dataset), dataset.contains('DECIDE BEFORE USE'));
+    expect(isUnfinishedLegalText(dataset), isFalse, reason: 'dataset agreement must be final');
+    expect(documentVersion(dataset), '0.2');
     expect(isUnfinishedLegalText('Hello [CONTACT EMAIL]'), isTrue);
   });
 }

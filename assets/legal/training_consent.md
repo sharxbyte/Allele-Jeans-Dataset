@@ -1,6 +1,6 @@
 # Allele Training Data Consent
 
-Version 0.1 · 26 November 2026
+Version 0.2 · 1 December 2026
 
 ## TL;DR
 
@@ -9,7 +9,7 @@ Version 0.1 · 26 November 2026
 - Allele will **not sell or share** your images with anyone outside Allele unless you also sign the separate **Dataset Licence and Trust Agreement**. Even then, faces, tattoos, birthmarks and other identifying features are blurred or removed first.
 - People and tools working **for** Allele (staff, contractors, cloud storage such as Google Drive, and software tools including AI assistants) may handle your data, but only for Allele's purposes and under confidentiality.
 - **You can withdraw at any time** by emailing Administrator@allelejeans.com. Allele deletes your data within 45 days. Models already trained with it cannot be "untrained".
-- **Your reward:** a **10% discount on one future Allele order**, if Allele brings products to market. You get it whether or not you join the Dataset Trust, and you keep it if you later withdraw.
+- **Your reward:** a **one-time 10% discount on your first purchase** from Allele, if Allele brings products to market. It applies once, not to every order. You get it whether or not you join the Dataset Trust, and you keep it if you later withdraw.
 - You must be **18 or older**. Taking part is voluntary. California law governs this agreement.
 
 ## 1. Who we are
@@ -61,7 +61,13 @@ Allele will not treat you differently for using these rights. To use them, email
 
 ## 8. Reward
 
-If Allele brings products to market, you will receive a 10% discount on one future order. It is sent to the email address you provide, and you keep it even if you withdraw. This is in addition to any payments under the Dataset Licence and Trust Agreement, if you sign it. No other payment is owed under this agreement.
+If Allele brings products to market, you will receive a **one-time 10% discount on your first purchase** from Allele:
+- it applies to a single order, your first one, and is not a recurring or lifetime discount;
+- it can't be exchanged for cash;
+- it is sent to the email address you provide;
+- you keep it even if you withdraw.
+
+The discount is the consideration for your contribution under this consent. It is separate from, and not part of, the Dataset Licence and Trust Agreement; any payments under that agreement, if you sign it, are in addition. No other payment is owed under this agreement.
 
 ## 9. Your promises
 
