@@ -51,12 +51,14 @@ Without a URL the app still works: participants share the `.zip` manually.
 ```
 Allele Collect/
   dataset/
-    Allele Collect index      Google Sheet: one row per participant (labels, files_complete)
-    subjects/P1A2B3C/         meta.json, measurements.csv, capture.json,
-                              front.jpg, side.jpg, front_annotated.jpg, side_annotated.jpg, turn.mp4
-  private/                    personal data, never part of the dataset
-    consent/P1A2B3C/          signed agreements, signature images, exact text signed
-    contacts/P1A2B3C.json
+    Allele Collect index                 Google Sheet: one row per submission (labels, clothing, files_complete)
+    subjects/P1A2B3C/                    one folder per person…
+      S20261130T153012-AB12/             …and one per dated submission (never replaced by a later one):
+                                         meta.json, measurements.csv, capture.json, front.jpg, side.jpg,
+                                         front_annotated.jpg, side_annotated.jpg, turn.mp4
+  private/                               personal data, never part of the dataset
+    consent/P1A2B3C/S20261130T153012-AB12/   signed agreements, signature images, exact text signed
+    contacts/P1A2B3C.json                latest contact details
 ```
 
 To build a training dataset, download `Allele Collect/dataset` (or sync it with Google Drive for desktop) and run `tools/build_dataset.py`.

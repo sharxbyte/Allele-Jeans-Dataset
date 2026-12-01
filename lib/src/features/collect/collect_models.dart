@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 /// Where a landmark line is drawn on the guide photos.
@@ -85,6 +86,22 @@ class ContactInfo {
         'beneficiary_name': beneficiaryName,
         'beneficiary_contact': beneficiaryContact,
       };
+
+  static ContactInfo fromJson(Map<String, dynamic> j) => ContactInfo()
+    ..fullName = j['full_name'] as String? ?? ''
+    ..email = j['email'] as String? ?? ''
+    ..phone = j['phone'] as String? ?? ''
+    ..mailingAddress = j['mailing_address'] as String? ?? ''
+    ..beneficiaryName = j['beneficiary_name'] as String? ?? ''
+    ..beneficiaryContact = j['beneficiary_contact'] as String? ?? '';
+
+  void copyFrom(ContactInfo o) => this
+    ..fullName = o.fullName
+    ..email = o.email
+    ..phone = o.phone
+    ..mailingAddress = o.mailingAddress
+    ..beneficiaryName = o.beneficiaryName
+    ..beneficiaryContact = o.beneficiaryContact;
 }
 
 class SignedConsent {
@@ -106,12 +123,44 @@ class SignedConsent {
         'electronic_signature': true,
         'signature_image': 'signature_$documentId.png',
       };
+
+  /// Local storage form (includes the signature image).
+  Map<String, dynamic> toStore() => {...toJson(), 'signature_png_b64': base64Encode(signaturePng)};
+
+  static SignedConsent fromStore(Map<String, dynamic> j) => SignedConsent(
+        j['document'] as String,
+        j['version'] as String,
+        j['text_sha256'] as String,
+        j['typed_name'] as String,
+        DateTime.parse(j['signed_at'] as String),
+        base64Decode(j['signature_png_b64'] as String? ?? ''),
+      );
 }
 
-/// Everything collected from one participant.
+/// What the participant wore for a submission (several are useful).
+const List<String> kClothingOptions = [
+  'Briefs / underwear',
+  'Boxer briefs',
+  'Bra and underwear',
+  'Leggings / tights',
+  'Swimwear',
+  'Leotard / bodysuit',
+  'Shorts',
+  'Other',
+];
+
+/// One submission (one scan + tape table) by one participant. A participant
+/// (person) can make many submissions; none replaces another.
 class CollectRecord {
   final String participantId;
+  final String submissionId;
   final DateTime startedAt;
+  int sequence = 1; // this person's nth submission on this phone
+  String clothing = '';
+  /// Advisory sanity note: '' when consistent with this person's previous
+  /// submission (or for a first one); otherwise the changes that exceeded the
+  /// expected deviation for the time between. Never used to drop data.
+  String consistencyFlag = '';
   bool adultConfirmed = false;
   SignedConsent? trainingConsent;
   SignedConsent? datasetAgreement; // optional
@@ -125,12 +174,22 @@ class CollectRecord {
   bool stickersUsed = false;
   final List<TapeRow> rows = [for (final d in kLandmarks) TapeRow(d)];
 
-  CollectRecord(this.participantId, this.startedAt);
+  CollectRecord(this.participantId, this.startedAt, {String? submissionId}) : submissionId = submissionId ?? newSubmissionId(startedAt);
 
   static String newParticipantId() {
     final r = math.Random.secure();
     return 'P${List.generate(6, (_) => r.nextInt(16).toRadixString(16)).join().toUpperCase()}';
   }
+
+  /// Dated, unique: S20261130T153012-AB12 (local time of the scan).
+  static String newSubmissionId(DateTime t) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    final r = math.Random.secure();
+    final tail = List.generate(4, (_) => r.nextInt(16).toRadixString(16)).join().toUpperCase();
+    return 'S${t.year}${two(t.month)}${two(t.day)}T${two(t.hour)}${two(t.minute)}${two(t.second)}-$tail';
+  }
+
+  double? relaxed(String id) => rows.firstWhere((r) => r.def.id == id).relaxedCm;
 
   /// CSV in the dataset layout (tools/refine reads it).
   String measurementsCsv() {
@@ -148,6 +207,11 @@ class CollectRecord {
   Map<String, Object?> summaryRow({required String appVersion, required String platform, required String deviceModel}) {
     double? r1(double? v) => v == null ? null : double.parse(v.toStringAsFixed(1));
     return {
+      'submission_id': submissionId,
+      'submission_date': startedAt.toIso8601String(),
+      'sequence': sequence,
+      'clothing': clothing,
+      'consistency_flag': consistencyFlag,
       'app_version': appVersion,
       'platform': platform,
       'device_model': deviceModel,

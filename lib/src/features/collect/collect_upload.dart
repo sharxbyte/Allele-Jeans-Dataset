@@ -55,7 +55,8 @@ class CollectUploader {
   /// Uploads every file not yet sent, then registers the participant's labels.
   /// [onProgress] gets (bytes sent so far, bytes total, current file).
   Future<List<String>> uploadFolder(Directory dir, {void Function(int sent, int total, String file)? onProgress}) async {
-    final pid = dir.uri.pathSegments.where((s) => s.isNotEmpty).last;
+    final segs = dir.uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    final sid = segs.last, pid = segs[segs.length - 2];
     if (!File('${dir.path}/consent/training_consent.json').existsSync()) {
       throw const UploadException('No signed training consent: this submission is not uploaded.');
     }
@@ -67,7 +68,7 @@ class CollectUploader {
       if (state.done.contains(rel)) continue;
       final f = File('${dir.path}/$rel');
       final size = await f.length();
-      final start = await _call({'action': 'start', 'pid': pid, 'path': rel, 'size': size});
+      final start = await _call({'action': 'start', 'pid': pid, 'sid': sid, 'path': rel, 'size': size});
       final base = sent;
       await _putResumable(start['uploadUrl'] as String, f, size, (s) => onProgress?.call(base + s, total, rel));
       sent += size;
@@ -76,7 +77,7 @@ class CollectUploader {
     }
     final summaryFile = File('${dir.path}/summary.json');
     final summary = summaryFile.existsSync() ? jsonDecode(summaryFile.readAsStringSync()) : <String, dynamic>{};
-    final fin = await _call({'action': 'finalize', 'pid': pid, 'summary': summary});
+    final fin = await _call({'action': 'finalize', 'pid': pid, 'sid': sid, 'summary': summary});
     state.finalized = true;
     _writeState(dir, state);
     onProgress?.call(total, total, '');

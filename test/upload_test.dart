@@ -30,6 +30,8 @@ class _FakeServer {
     if (r.method == 'POST' && path == '/exec') {
       final body = jsonDecode(await utf8.decoder.bind(r).join()) as Map<String, dynamic>;
       calls.add('${body['action']} ${body['path'] ?? ''}');
+      expect(body['pid'], 'PABC123');
+      expect(body['sid'], 'S20261130T153012-AB12');
       Map<String, dynamic> result;
       if (body['key'] != 'k123') {
         result = {'ok': false, 'error': 'unauthorised'};
@@ -97,7 +99,7 @@ void main() {
     fake = _FakeServer();
     await fake.start();
     final tmp = await Directory.systemTemp.createTemp('upl');
-    dir = Directory('${tmp.path}/PABC123')..createSync();
+    dir = Directory('${tmp.path}/PABC123/S20261130T153012-AB12')..createSync(recursive: true);
     Directory('${dir.path}/consent').createSync();
     Directory('${dir.path}/contact').createSync();
     File('${dir.path}/meta.json').writeAsStringSync('{"a":1}');

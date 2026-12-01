@@ -4,12 +4,14 @@ A Flutter app for collecting a consented body-measurement dataset for Allele Jea
 
 These were programmed using Visual Studio Code, with the assistance of Claude Code.
 
-Each participant:
-1. Confirms they are 18 or older and are the person being scanned.
+Several people can use one phone without a PIN. The app opens on "Who is being scanned?", where you pick someone or add a new person. Each person signs once and can then make any number of dated submissions: different days, different clothing, or several in one session. A new submission never replaces an earlier one.
+
+For each submission, the person:
+1. Confirms (the first time) that they are 18 or older and are the person being scanned.
 2. Signs the **Training Data Consent**, and optionally the **Dataset Licence and Trust Agreement** (`assets/legal/`).
 3. Enters contact details.
 4. Takes a front photo, a side photo and a ~22-second turning video, with the phone on a tripod and spoken guidance.
-5. Gets the photos back with numbered yellow guide lines at each tape site, and fills in the tape table: body height, plus for each site the tape height, a relaxed reading and a snug reading.
+5. Gets the photos back with numbered yellow guide lines at each tape site, and fills in the tape table: body height, clothing worn, plus for each site the tape height, a relaxed reading and a snug reading. An advisory sanity check compares the numbers with the person's previous submission, allowing for the time between them; it adds a note and never blocks.
 6. Saves a folder and a `.zip`, then uploads it to Allele's Google Drive automatically (only with a signed training consent). The app shows the size first and asks before using mobile data. The `.zip` can also be shared manually.
 
 This build has **no sign-in and no encryption**: exports are plain files meant to be sent to Allele.
@@ -60,14 +62,14 @@ flutter build ipa --release          # iOS — macOS with Xcode only
 ## Automatic upload and the dataset
 
 - **Upload intake:** `server/` contains a Google Apps Script. You deploy it once in the Google account that should own the data; see [server/README.md](server/README.md) for setup, safety and cost. Builds receive its URL with `--dart-define=ALLELE_UPLOAD_URL=…` (and optionally `ALLELE_UPLOAD_KEY`). Without a URL, automatic upload is off.
-- **Drive layout:** `Allele Collect/dataset/subjects/<ID>/` holds images, video and labels, plus an index Google Sheet with one label row per participant. `Allele Collect/private/` holds consents and contacts, which are never part of the dataset.
-- **Labelled dataset:** `python tools/build_dataset.py "<Drive>/Allele Collect/dataset/subjects" [zips/] -o out --frames 36` writes `labels.csv` (wide), `labels_long.csv`, `splits.csv` (train/val/test by person), `qc_report.csv` and `subjects/`. It accepts synced Drive folders and shared `.zip` files.
+- **Drive layout:** `Allele Collect/dataset/subjects/<person>/<submission>/` holds images, video and labels, plus an index Google Sheet with one label row per submission. `Allele Collect/private/` holds consents and contacts, which are never part of the dataset.
+- **Labelled dataset:** `python tools/build_dataset.py "<Drive>/Allele Collect/dataset/subjects" [zips/] -o out --frames 36` writes `labels.csv` (one row per submission), `labels_long.csv`, `people.csv`, `splits.csv` (train/val/test by person, so the same person never appears in two splits), `qc_report.csv` (including advisory sanity notes) and `subjects/<person>/<submission>/`. It accepts synced Drive folders and shared `.zip` files.
 
 ## Export layout
 
 ```
-PARTICIPANT_ID/
-  meta.json            height, weight, tape table, flags
+PARTICIPANT_ID/SUBMISSION_ID/
+  meta.json            ids, timestamp, clothing, height, weight, tape table, sanity note
   measurements.csv     number,id,label,tape_height_cm,relaxed_cm,snug_cm,note
   capture.json         phone tilt (gravity) log, lens info, pose keypoints
   front.jpg  side.jpg  front_annotated.jpg  side_annotated.jpg

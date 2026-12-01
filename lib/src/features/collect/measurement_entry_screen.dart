@@ -3,15 +3,27 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import 'collect_models.dart';
+import 'people_store.dart';
 
 /// Guide photos with numbered yellow lines, then the tape table to fill in.
 class MeasurementEntryScreen extends StatefulWidget {
   final CollectRecord record;
+  final String personName;
+
+  /// This person's most recent earlier submission (null for a first one).
+  final SubmissionSummary? previous;
   final Uint8List? frontAnnotated, sideAnnotated;
   final VoidCallback onExport;
   final VoidCallback onRetake;
   const MeasurementEntryScreen(
-      {super.key, required this.record, required this.frontAnnotated, required this.sideAnnotated, required this.onExport, required this.onRetake});
+      {super.key,
+      required this.record,
+      required this.personName,
+      required this.previous,
+      required this.frontAnnotated,
+      required this.sideAnnotated,
+      required this.onExport,
+      required this.onRetake});
 
   @override
   State<MeasurementEntryScreen> createState() => _MeasurementEntryScreenState();
@@ -71,6 +83,29 @@ class _MeasurementEntryScreenState extends State<MeasurementEntryScreen> {
         ),
       );
       if (go != true) return;
+    }
+    // Sanity check (advisory only) against this person's previous submission.
+    r.consistencyFlag = '';
+    final prev = widget.previous;
+    if (prev != null) {
+      final issues = ChangeLimits.check(prev, SubmissionSummary.of(r));
+      if (issues.isNotEmpty && mounted) {
+        final check = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: const Text('Quick sanity check'),
+            content: Text("Compared with ${widget.personName}'s previous submission, these differ by more than expected for the time between them:\n\n"
+                "${issues.map((i) => '• $i').join('\n')}\n\n"
+                'If a number or unit was mistyped, fix it. Otherwise save as is: nothing is discarded, the submission just gets a note.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Let me check')),
+              FilledButton(onPressed: () => Navigator.pop(c, false), child: const Text('Save as is')),
+            ],
+          ),
+        );
+        if (check == true) return;
+        r.consistencyFlag = issues.join('; ');
+      }
     }
     widget.onExport();
   }
@@ -145,6 +180,15 @@ class _MeasurementEntryScreenState extends State<MeasurementEntryScreen> {
                     r.weightKg = w == null ? null : (_inches ? w * 0.45359237 : w);
                   })),
         ]),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          initialValue: r.clothing.isEmpty ? null : r.clothing,
+          decoration: dec('Clothing in this scan *'),
+          items: [for (final o in kClothingOptions) DropdownMenuItem(value: o, child: Text(o))],
+          onChanged: (v) => r.clothing = v ?? '',
+          validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+          onSaved: (v) => r.clothing = v ?? '',
+        ),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(child: TextFormField(initialValue: r.sex, decoration: dec('Sex (optional)'), onSaved: (v) => r.sex = v!.trim())),

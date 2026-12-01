@@ -7,20 +7,24 @@
  * sends the bytes directly to Google Drive. Callers can only add files to the
  * intake folders; nothing can be read or listed through this endpoint.
  *
+ * A person (PID) can make many dated submissions (SID); a submission never
+ * replaces another. Only a retry of the same submission replaces its own files.
+ *
  * Drive layout (created on first use):
  *   Allele Collect/
  *     dataset/
- *       Allele Collect index   (Google Sheet: one row of labels per participant)
- *       subjects/<PID>/        meta.json, measurements.csv, capture.json,
- *                              front.jpg, side.jpg, *_annotated.jpg, turn.mp4
- *     private/                 never part of the dataset
- *       consent/<PID>/         signed agreements + signature images
- *       contacts/<PID>.json    contact details
+ *       Allele Collect index         (Google Sheet: one row of labels per submission)
+ *       subjects/<PID>/<SID>/        meta.json, measurements.csv, capture.json,
+ *                                    front.jpg, side.jpg, *_annotated.jpg, turn.mp4
+ *     private/                       never part of the dataset
+ *       consent/<PID>/<SID>/         signed agreements + signature images
+ *       contacts/<PID>.json          latest contact details
  */
 
 const ROOT_NAME = 'Allele Collect';
 const MAX_BYTES = 600 * 1024 * 1024;
 const PID_RE = /^P[0-9A-F]{6}$/;
+const SID_RE = /^S\d{8}T\d{6}-[0-9A-F]{4}$/;
 const DATASET_FILES = [
   'meta.json', 'measurements.csv', 'capture.json',
   'front.jpg', 'side.jpg', 'front_annotated.jpg', 'side_annotated.jpg', 'turn.mp4',
@@ -39,6 +43,7 @@ function doPost(e) {
     const key = PropertiesService.getScriptProperties().getProperty('UPLOAD_KEY');
     if (key && req.key !== key) return json_({ ok: false, error: 'unauthorised' });
     if (!PID_RE.test(req.pid || '')) return json_({ ok: false, error: 'bad participant id' });
+    if (!SID_RE.test(req.sid || '')) return json_({ ok: false, error: 'bad submission id' });
     if (req.action === 'start') return json_(start_(req));
     if (req.action === 'finalize') return json_(finalize_(req));
     return json_({ ok: false, error: 'unknown action' });
@@ -55,9 +60,10 @@ function start_(req) {
   lock.waitLock(30000);
   let t;
   try {
-    t = target_(req.pid, String(req.path || ''));
+    t = target_(req.pid, req.sid, String(req.path || ''));
     if (!t) return { ok: false, error: 'file not accepted: ' + req.path };
-    // A re-upload replaces the earlier copy.
+    // Retrying the same submission replaces its own copy; other submissions live
+    // in other folders and are never touched.
     const old = t.folder.getFilesByName(t.name);
     while (old.hasNext()) old.next().setTrashed(true);
   } finally {
@@ -92,15 +98,15 @@ function finalize_(req) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const folder = sub_(root_(), ['dataset', 'subjects', req.pid]);
+    const folder = sub_(root_(), ['dataset', 'subjects', req.pid, req.sid]);
     const have = {};
     const it = folder.getFiles();
     while (it.hasNext()) have[it.next().getName()] = true;
     const missing = REQUIRED_FILES.filter(function (n) { return !have[n]; });
-    const row = { participant_id: req.pid, uploaded_at: new Date().toISOString(), files_complete: missing.length === 0 ? 'yes' : 'missing: ' + missing.join(' ') };
+    const row = { participant_id: req.pid, submission_id: req.sid, uploaded_at: new Date().toISOString(), files_complete: missing.length === 0 ? 'yes' : 'missing: ' + missing.join(' ') };
     const summary = req.summary || {};
     Object.keys(summary).forEach(function (k) {
-      if (/^[a-z0-9_]+$/i.test(k) && k !== 'participant_id') row[k] = summary[k];
+      if (/^[a-z0-9_]+$/i.test(k) && k !== 'participant_id' && k !== 'submission_id') row[k] = summary[k];
     });
     upsertRow_(row);
     return { ok: true, missing: missing };
@@ -109,10 +115,10 @@ function finalize_(req) {
   }
 }
 
-function target_(pid, path) {
+function target_(pid, sid, path) {
   const root = root_();
-  if (DATASET_FILES.indexOf(path) >= 0) return { folder: sub_(root, ['dataset', 'subjects', pid]), name: path };
-  if (CONSENT_RE.test(path)) return { folder: sub_(root, ['private', 'consent', pid]), name: path.split('/')[1] };
+  if (DATASET_FILES.indexOf(path) >= 0) return { folder: sub_(root, ['dataset', 'subjects', pid, sid]), name: path };
+  if (CONSENT_RE.test(path)) return { folder: sub_(root, ['private', 'consent', pid, sid]), name: path.split('/')[1] };
   if (path === 'contact/contact.json') return { folder: sub_(root, ['private', 'contacts']), name: pid + '.json' };
   return null;
 }
@@ -144,12 +150,12 @@ function index_() {
   DriveApp.getFileById(ss.getId()).moveTo(sub_(root_(), ['dataset']));
   props.setProperty('INDEX_SHEET_ID', ss.getId());
   const sh = ss.getSheets()[0];
-  sh.getRange(1, 1, 1, 3).setValues([['participant_id', 'uploaded_at', 'files_complete']]);
+  sh.getRange(1, 1, 1, 4).setValues([['submission_id', 'participant_id', 'uploaded_at', 'files_complete']]);
   sh.setFrozenRows(1);
   return sh;
 }
 
-/** One row per participant; new label columns are appended as they appear. */
+/** One row per submission (keyed by submission_id in column A); new label columns are appended as they appear. */
 function upsertRow_(row) {
   const sh = index_();
   let headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
@@ -163,7 +169,7 @@ function upsertRow_(row) {
   let r = -1;
   if (last >= 2) {
     const ids = sh.getRange(2, 1, last - 1, 1).getValues();
-    for (let i = 0; i < ids.length; i++) if (ids[i][0] === row.participant_id) { r = i + 2; break; }
+    for (let i = 0; i < ids.length; i++) if (ids[i][0] === row.submission_id) { r = i + 2; break; }
   }
   if (r < 0) r = last + 1;
   sh.getRange(r, 1, 1, values.length).setValues([values]);

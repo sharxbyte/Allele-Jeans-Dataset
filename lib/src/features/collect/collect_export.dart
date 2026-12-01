@@ -22,12 +22,13 @@ class CollectCapture {
   String platform = Platform.operatingSystem;
 }
 
-/// Writes one participant folder (unencrypted by design: this build is for
-/// consenting dataset contributors) and zips it for sharing.
+/// Writes one submission folder (unencrypted by design: this build is for
+/// consenting dataset contributors) and zips it for sharing. Each submission
+/// has its own dated folder, so a person's earlier submissions are never touched.
 ///
-/// Layout (read by tools/refine):
-///   PARTICIPANT_ID/meta.json, measurements.csv, capture.json, front.jpg, side.jpg,
-///   front_annotated.jpg, side_annotated.jpg, turn.mp4,
+/// Layout (read by tools/build_dataset.py):
+///   PARTICIPANT_ID/SUBMISSION_ID/meta.json, measurements.csv, capture.json,
+///   front.jpg, side.jpg, front_annotated.jpg, side_annotated.jpg, turn.mp4,
 ///   consent/*.json|png|md, contact/contact.json (kept apart from the dataset)
 class CollectExporter {
   static Future<Directory> baseDir() async {
@@ -37,20 +38,26 @@ class CollectExporter {
     return d;
   }
 
-  static Future<Directory> participantDir(String participantId) async => Directory('${(await baseDir()).path}/$participantId');
+  static Future<Directory> submissionDir(String participantId, String submissionId) async =>
+      Directory('${(await baseDir()).path}/$participantId/$submissionId');
 
-  /// Exported participant folders whose upload has not finished.
+  /// Exported submission folders whose upload has not finished.
   static Future<List<Directory>> pendingUploads(bool Function(Directory) finished) async {
     final base = await baseDir();
-    return [
-      for (final e in base.listSync())
-        if (e is Directory && File('${e.path}/meta.json').existsSync() && !finished(e)) e,
-    ];
+    final out = <Directory>[];
+    for (final person in base.listSync().whereType<Directory>()) {
+      for (final sub in person.listSync().whereType<Directory>()) {
+        if (File('${sub.path}/meta.json').existsSync() && !finished(sub)) out.add(sub);
+      }
+    }
+    out.sort((a, b) => a.path.compareTo(b.path));
+    return out;
   }
 
   static Future<File> export(CollectRecord r, CollectCapture c, {required Map<String, String> consentTexts, required String appVersion}) async {
     final base = await baseDir();
-    final dir = Directory('${base.path}/${r.participantId}');
+    final dir = Directory('${base.path}/${r.participantId}/${r.submissionId}');
+    // Only this submission's own folder is ever replaced (re-export after an error).
     if (await dir.exists()) await dir.delete(recursive: true);
     await Directory('${dir.path}/consent').create(recursive: true);
     await Directory('${dir.path}/contact').create(recursive: true);
@@ -75,8 +82,13 @@ class CollectExporter {
     await text(
         'meta.json',
         enc.convert({
-          'schema': 'allele_collect_v1',
+          'schema': 'allele_collect_v2',
           'participant_id': r.participantId,
+          'submission_id': r.submissionId,
+          'submission_date': r.startedAt.toIso8601String(),
+          'sequence': r.sequence,
+          'clothing': r.clothing,
+          'consistency_flag': r.consistencyFlag,
           'started_at': r.startedAt.toIso8601String(),
           'exported_at': DateTime.now().toIso8601String(),
           'app_version': appVersion,
@@ -113,7 +125,7 @@ class CollectExporter {
     }
     await text('contact/contact.json', enc.convert(r.contact.toJson()));
 
-    final zipPath = '${base.path}/${r.participantId}.zip';
+    final zipPath = '${base.path}/${r.participantId}_${r.submissionId}.zip';
     final zf = File(zipPath);
     if (await zf.exists()) await zf.delete();
     final encoder = ZipFileEncoder();
@@ -122,7 +134,7 @@ class CollectExporter {
       if (e is! File) continue;
       final rel = e.path.substring(dir.path.length + 1).replaceAll('\\', '/');
       if (rel == 'summary.json' || rel == 'upload_state.json') continue;
-      await encoder.addFile(e, '${r.participantId}/$rel', ZipFileEncoder.STORE);
+      await encoder.addFile(e, '${r.participantId}/${r.submissionId}/$rel', ZipFileEncoder.STORE);
     }
     await encoder.close();
     return zf;
