@@ -87,7 +87,8 @@ if grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.allelejeans.collect;' "$PBX"; then
 \1PRODUCT_BUNDLE_IDENTIFIER = \2;/" "$PBX"
     fi
   else
-    SUFFIX=$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 8)
+    SUFFIX=$(od -An -N4 -tx1 /dev/urandom | tr -d ' 
+')  # 8 hex characters
     sed -i '' "s/com\.allelejeans\.collect/com.allelecollect.u$SUFFIX/g" "$PBX"
   fi
 fi
